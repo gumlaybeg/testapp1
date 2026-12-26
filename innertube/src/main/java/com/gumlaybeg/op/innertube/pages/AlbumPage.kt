@@ -1,6 +1,5 @@
 package com.gumlaybeg.op.innertube.pages
 
-import com.gumlaybeg.op.innertube.YouTube
 import com.gumlaybeg.op.innertube.models.Album
 import com.gumlaybeg.op.innertube.models.AlbumItem
 import com.gumlaybeg.op.innertube.models.Artist
