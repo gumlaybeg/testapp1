@@ -21,7 +21,7 @@ plugins {
 }
 
 
-rootProject.name = "淫乐"
+rootProject.name = "YinLe"
 include(":app")
 include(":innertube")
 include(":kugou")
