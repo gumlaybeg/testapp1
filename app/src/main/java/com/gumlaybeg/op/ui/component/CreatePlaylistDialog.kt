@@ -20,7 +20,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import com.arturo254.innertube.YouTube
+import com.gumlaybeg.op.innertube.YouTube
 import com.gumlaybeg.op.LocalDatabase
 import com.gumlaybeg.op.R
 import com.gumlaybeg.op.db.entities.PlaylistEntity

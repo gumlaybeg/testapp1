@@ -3,9 +3,9 @@ package com.gumlaybeg.op.viewmodels
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arturo254.innertube.YouTube
-import com.arturo254.innertube.models.YTItem
-import com.arturo254.innertube.models.filterExplicit
+import com.gumlaybeg.op.innertube.YouTube
+import com.gumlaybeg.op.innertube.models.YTItem
+import com.gumlaybeg.op.innertube.models.filterExplicit
 import com.gumlaybeg.op.constants.HideExplicitKey
 import com.gumlaybeg.op.db.MusicDatabase
 import com.gumlaybeg.op.db.entities.SearchHistory

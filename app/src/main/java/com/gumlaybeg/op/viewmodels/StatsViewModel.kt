@@ -2,7 +2,7 @@ package com.gumlaybeg.op.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arturo254.innertube.YouTube
+import com.gumlaybeg.op.innertube.YouTube
 import com.gumlaybeg.op.constants.statToPeriod
 import com.gumlaybeg.op.db.MusicDatabase
 import com.gumlaybeg.op.ui.screens.OptionStats

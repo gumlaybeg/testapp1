@@ -1,7 +1,7 @@
 package com.gumlaybeg.op.lyrics
 
 import android.content.Context
-import com.arturo254.innertube.YouTube
+import com.gumlaybeg.op.innertube.YouTube
 
 object YouTubeSubtitleLyricsProvider : LyricsProvider {
     override val name = "YouTube Subtitle"

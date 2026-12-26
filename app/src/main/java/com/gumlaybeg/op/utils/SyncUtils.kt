@@ -1,12 +1,12 @@
 package com.gumlaybeg.op.utils
 
-import com.arturo254.innertube.YouTube
-import com.arturo254.innertube.models.AlbumItem
-import com.arturo254.innertube.models.ArtistItem
-import com.arturo254.innertube.models.PlaylistItem
-import com.arturo254.innertube.models.SongItem
-import com.arturo254.innertube.utils.completed
-import com.arturo254.innertube.utils.completedLibraryPage
+import com.gumlaybeg.op.innertube.YouTube
+import com.gumlaybeg.op.innertube.models.AlbumItem
+import com.gumlaybeg.op.innertube.models.ArtistItem
+import com.gumlaybeg.op.innertube.models.PlaylistItem
+import com.gumlaybeg.op.innertube.models.SongItem
+import com.gumlaybeg.op.innertube.utils.completed
+import com.gumlaybeg.op.innertube.utils.completedLibraryPage
 import com.gumlaybeg.op.db.MusicDatabase
 import com.gumlaybeg.op.db.entities.ArtistEntity
 import com.gumlaybeg.op.db.entities.PlaylistEntity

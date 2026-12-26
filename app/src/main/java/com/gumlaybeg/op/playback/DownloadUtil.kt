@@ -12,7 +12,7 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.offline.DownloadNotificationHelper
-import com.arturo254.innertube.YouTube
+import com.gumlaybeg.op.innertube.YouTube
 import com.gumlaybeg.op.constants.AudioQuality
 import com.gumlaybeg.op.constants.AudioQualityKey
 import com.gumlaybeg.op.db.MusicDatabase

@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
-import com.arturo254.innertube.models.PlaylistItem
-import com.arturo254.innertube.models.WatchEndpoint
+import com.gumlaybeg.op.innertube.models.PlaylistItem
+import com.gumlaybeg.op.innertube.models.WatchEndpoint
 import com.gumlaybeg.op.R
 import com.gumlaybeg.op.db.entities.Album
 import com.gumlaybeg.op.db.entities.Artist

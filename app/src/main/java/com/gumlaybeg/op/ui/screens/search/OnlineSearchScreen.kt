@@ -46,11 +46,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.arturo254.innertube.models.AlbumItem
-import com.arturo254.innertube.models.ArtistItem
-import com.arturo254.innertube.models.PlaylistItem
-import com.arturo254.innertube.models.SongItem
-import com.arturo254.innertube.models.WatchEndpoint
+import com.gumlaybeg.op.innertube.models.AlbumItem
+import com.gumlaybeg.op.innertube.models.ArtistItem
+import com.gumlaybeg.op.innertube.models.PlaylistItem
+import com.gumlaybeg.op.innertube.models.SongItem
+import com.gumlaybeg.op.innertube.models.WatchEndpoint
 import com.gumlaybeg.op.LocalDatabase
 import com.gumlaybeg.op.LocalPlayerConnection
 import com.gumlaybeg.op.R

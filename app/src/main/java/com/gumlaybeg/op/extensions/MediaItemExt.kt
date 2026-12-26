@@ -3,7 +3,7 @@ package com.gumlaybeg.op.extensions
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata.MEDIA_TYPE_MUSIC
-import com.arturo254.innertube.models.SongItem
+import com.gumlaybeg.op.innertube.models.SongItem
 import com.gumlaybeg.op.db.entities.Song
 import com.gumlaybeg.op.models.MediaMetadata
 import com.gumlaybeg.op.models.toMediaMetadata

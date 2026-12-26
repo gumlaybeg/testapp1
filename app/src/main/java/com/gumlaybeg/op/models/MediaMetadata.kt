@@ -1,7 +1,7 @@
 package com.gumlaybeg.op.models
 
 import androidx.compose.runtime.Immutable
-import com.arturo254.innertube.models.SongItem
+import com.gumlaybeg.op.innertube.models.SongItem
 import com.gumlaybeg.op.db.entities.Song
 import com.gumlaybeg.op.db.entities.SongEntity
 import com.gumlaybeg.op.ui.utils.resize

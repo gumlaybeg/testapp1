@@ -9,7 +9,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.exoplayer.offline.Download
-import com.arturo254.innertube.YouTube
+import com.gumlaybeg.op.innertube.YouTube
 import com.gumlaybeg.op.constants.AlbumFilter
 import com.gumlaybeg.op.constants.AlbumFilterKey
 import com.gumlaybeg.op.constants.AlbumSortDescendingKey

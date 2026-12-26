@@ -1,7 +1,7 @@
 package com.gumlaybeg.op.lyrics
 
 import android.content.Context
-import com.arturo254.lrclib.LrcLib
+import com.gumlaybeg.op.lrclib.LrcLib
 import com.gumlaybeg.op.constants.EnableLrcLibKey
 import com.gumlaybeg.op.utils.dataStore
 import com.gumlaybeg.op.utils.get

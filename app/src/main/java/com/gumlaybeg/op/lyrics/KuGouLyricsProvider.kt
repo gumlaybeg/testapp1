@@ -1,7 +1,7 @@
 package com.gumlaybeg.op.lyrics
 
 import android.content.Context
-import com.arturo254.kugou.KuGou
+import com.gumlaybeg.op.kugou.KuGou
 import com.gumlaybeg.op.constants.EnableKugouKey
 import com.gumlaybeg.op.utils.dataStore
 import com.gumlaybeg.op.utils.get

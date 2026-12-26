@@ -10,9 +10,9 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.request.CachePolicy
-import com.arturo254.innertube.YouTube
-import com.arturo254.innertube.models.YouTubeLocale
-import com.arturo254.kugou.KuGou
+import com.gumlaybeg.op.innertube.YouTube
+import com.gumlaybeg.op.innertube.models.YouTubeLocale
+import com.gumlaybeg.op.kugou.KuGou
 import com.gumlaybeg.op.constants.AccountChannelHandleKey
 import com.gumlaybeg.op.constants.AccountEmailKey
 import com.gumlaybeg.op.constants.AccountNameKey

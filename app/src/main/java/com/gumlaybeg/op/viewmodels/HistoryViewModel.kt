@@ -3,8 +3,8 @@ package com.gumlaybeg.op.viewmodels
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arturo254.innertube.YouTube
-import com.arturo254.innertube.pages.HistoryPage
+import com.gumlaybeg.op.innertube.YouTube
+import com.gumlaybeg.op.innertube.pages.HistoryPage
 import com.gumlaybeg.op.constants.HistorySource
 import com.gumlaybeg.op.db.MusicDatabase
 import com.gumlaybeg.op.utils.reportException

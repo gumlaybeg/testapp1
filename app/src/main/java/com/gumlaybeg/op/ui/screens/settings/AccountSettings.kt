@@ -25,8 +25,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.navigation.NavController
-import com.arturo254.innertube.YouTube
-import com.arturo254.innertube.utils.parseCookieString
+import com.gumlaybeg.op.innertube.YouTube
+import com.gumlaybeg.op.innertube.utils.parseCookieString
 import com.gumlaybeg.op.App.Companion.forgetAccount
 import com.gumlaybeg.op.LocalPlayerAwareWindowInsets
 import com.gumlaybeg.op.R

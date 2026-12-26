@@ -35,7 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.arturo254.innertube.models.ArtistItem
+import com.gumlaybeg.op.innertube.models.ArtistItem
 import com.gumlaybeg.op.LocalDatabase
 import com.gumlaybeg.op.LocalPlayerConnection
 import com.gumlaybeg.op.R

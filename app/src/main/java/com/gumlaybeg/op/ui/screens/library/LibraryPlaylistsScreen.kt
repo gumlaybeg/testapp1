@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.arturo254.innertube.utils.parseCookieString
+import com.gumlaybeg.op.innertube.utils.parseCookieString
 import com.gumlaybeg.op.LocalPlayerAwareWindowInsets
 import com.gumlaybeg.op.R
 import com.gumlaybeg.op.constants.CONTENT_TYPE_HEADER

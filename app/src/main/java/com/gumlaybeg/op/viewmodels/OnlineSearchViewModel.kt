@@ -8,9 +8,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arturo254.innertube.YouTube
-import com.arturo254.innertube.models.filterExplicit
-import com.arturo254.innertube.pages.SearchSummaryPage
+import com.gumlaybeg.op.innertube.YouTube
+import com.gumlaybeg.op.innertube.models.filterExplicit
+import com.gumlaybeg.op.innertube.pages.SearchSummaryPage
 import com.gumlaybeg.op.constants.HideExplicitKey
 import com.gumlaybeg.op.models.ItemsPage
 import com.gumlaybeg.op.utils.dataStore

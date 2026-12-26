@@ -30,7 +30,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.arturo254.innertube.models.WatchEndpoint
+import com.gumlaybeg.op.innertube.models.WatchEndpoint
 import com.gumlaybeg.op.LocalPlayerAwareWindowInsets
 import com.gumlaybeg.op.LocalPlayerConnection
 import com.gumlaybeg.op.R

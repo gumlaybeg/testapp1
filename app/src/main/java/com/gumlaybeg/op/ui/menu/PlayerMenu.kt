@@ -66,8 +66,8 @@ import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
-import com.arturo254.innertube.YouTube
-import com.arturo254.innertube.models.WatchEndpoint
+import com.gumlaybeg.op.innertube.YouTube
+import com.gumlaybeg.op.innertube.models.WatchEndpoint
 import com.gumlaybeg.op.LocalDatabase
 import com.gumlaybeg.op.LocalDownloadUtil
 import com.gumlaybeg.op.LocalPlayerConnection

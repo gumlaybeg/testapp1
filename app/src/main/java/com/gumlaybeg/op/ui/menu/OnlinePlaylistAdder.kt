@@ -27,8 +27,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
-import com.arturo254.innertube.YouTube
-import com.arturo254.innertube.models.SongItem
+import com.gumlaybeg.op.innertube.YouTube
+import com.gumlaybeg.op.innertube.models.SongItem
 import com.gumlaybeg.op.LocalDatabase
 import com.gumlaybeg.op.R
 import com.gumlaybeg.op.constants.ListThumbnailSize

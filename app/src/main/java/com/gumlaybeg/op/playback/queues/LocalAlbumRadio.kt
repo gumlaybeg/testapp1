@@ -1,8 +1,8 @@
 package com.gumlaybeg.op.playback.queues
 
 import androidx.media3.common.MediaItem
-import com.arturo254.innertube.YouTube
-import com.arturo254.innertube.models.WatchEndpoint
+import com.gumlaybeg.op.innertube.YouTube
+import com.gumlaybeg.op.innertube.models.WatchEndpoint
 import com.gumlaybeg.op.db.entities.AlbumWithSongs
 import com.gumlaybeg.op.extensions.toMediaItem
 import com.gumlaybeg.op.models.MediaMetadata

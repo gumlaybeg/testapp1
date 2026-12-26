@@ -3,7 +3,7 @@ package com.gumlaybeg.op.extensions
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import com.arturo254.innertube.utils.parseCookieString
+import com.gumlaybeg.op.innertube.utils.parseCookieString
 import com.gumlaybeg.op.constants.InnerTubeCookieKey
 import com.gumlaybeg.op.constants.YtmSyncKey
 import com.gumlaybeg.op.utils.dataStore

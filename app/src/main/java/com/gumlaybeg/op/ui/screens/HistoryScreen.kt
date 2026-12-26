@@ -47,7 +47,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.arturo254.innertube.utils.parseCookieString
+import com.gumlaybeg.op.innertube.utils.parseCookieString
 import com.gumlaybeg.op.LocalDatabase
 import com.gumlaybeg.op.LocalPlayerAwareWindowInsets
 import com.gumlaybeg.op.LocalPlayerConnection

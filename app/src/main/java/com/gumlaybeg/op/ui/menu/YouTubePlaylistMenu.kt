@@ -43,10 +43,10 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import coil.compose.AsyncImage
-import com.arturo254.innertube.YouTube
-import com.arturo254.innertube.models.PlaylistItem
-import com.arturo254.innertube.models.SongItem
-import com.arturo254.innertube.utils.completed
+import com.gumlaybeg.op.innertube.YouTube
+import com.gumlaybeg.op.innertube.models.PlaylistItem
+import com.gumlaybeg.op.innertube.models.SongItem
+import com.gumlaybeg.op.innertube.utils.completed
 import com.gumlaybeg.op.LocalDatabase
 import com.gumlaybeg.op.LocalDownloadUtil
 import com.gumlaybeg.op.LocalPlayerConnection

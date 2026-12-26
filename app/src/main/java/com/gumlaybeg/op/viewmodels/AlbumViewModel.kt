@@ -3,8 +3,8 @@ package com.gumlaybeg.op.viewmodels
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arturo254.innertube.YouTube
-import com.arturo254.innertube.models.AlbumItem
+import com.gumlaybeg.op.innertube.YouTube
+import com.gumlaybeg.op.innertube.models.AlbumItem
 import com.gumlaybeg.op.db.MusicDatabase
 import com.gumlaybeg.op.utils.reportException
 import dagger.hilt.android.lifecycle.HiltViewModel

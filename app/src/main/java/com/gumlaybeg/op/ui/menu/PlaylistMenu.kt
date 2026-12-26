@@ -33,7 +33,7 @@ import androidx.core.net.toUri
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
-import com.arturo254.innertube.YouTube
+import com.gumlaybeg.op.innertube.YouTube
 import com.gumlaybeg.op.LocalDatabase
 import com.gumlaybeg.op.LocalDownloadUtil
 import com.gumlaybeg.op.LocalPlayerConnection
