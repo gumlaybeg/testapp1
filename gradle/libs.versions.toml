@@ -1,16 +1,16 @@
 [versions]
-androidGradlePlugin = "8.10.1"
+androidGradlePlugin = "9.1.0"
 annotation = "1.9.1"
 json = "20241224"
-kotlin = "2.2.0"
+kotlin = "2.2.10"
 compose = "1.13.1"
 lifecycle = "2.9.4"
 material3 = "1.5.0"
 media3 = "1.8.0"
-room = "2.6.1"
-hilt = "2.55"
+room = "2.7.2"
+hilt = "2.59.2"
 ktor = "3.0.3"
-ksp = "2.2.0-2.0.2"
+ksp = "2.3.6"
 kotlinxSerializationJson = "1.8.0"
 okhttp = "5.0.0-alpha.14"
 loggingInterceptor = "5.0.0-alpha.14"
@@ -70,7 +70,7 @@ room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 
 apache-lang3 = { group = "org.apache.commons", name = "commons-lang3", version = "3.17.0" }
 
-hilt = { group = "com.google.dagger", name = "hilt-android", version = "2.53.1" }
+hilt = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
 
 ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }

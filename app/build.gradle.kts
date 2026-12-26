@@ -2,9 +2,7 @@
 
 plugins {
     id("com.android.application")
-    kotlin("android")
-    kotlin("plugin.serialization") version "2.2.0"
-    kotlin("kapt")
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.compose.compiler)
@@ -62,14 +60,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    kotlin {
-        jvmToolchain(21)
-    }
-
-    kotlinOptions {
-        jvmTarget = "21"
-    }
-
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.isReturnDefaultValues = true
@@ -83,6 +73,10 @@ android {
         includeInApk = false
         includeInBundle = false
     }
+}
+
+kotlin {
+    jvmToolchain(21)
 }
 
 ksp {
@@ -138,7 +132,7 @@ dependencies {
 
     implementation(libs.hilt)
     implementation("org.jsoup:jsoup:1.18.1")
-    kapt(libs.hilt.compiler)
+    ksp(libs.hilt.compiler)
 
     implementation(projects.innertube)
     implementation(libs.innertubex)
