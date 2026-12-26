@@ -263,7 +263,9 @@ class MusicService :
 
         val sessionToken = SessionToken(this, ComponentName(this, MusicService::class.java))
         val controllerFuture = MediaController.Builder(this, sessionToken).buildAsync()
-        controllerFuture.addListener({ controllerFuture.get() }, MoreExecutors.directExecutor())
+        controllerFuture.addListener({
+            runCatching { controllerFuture.get() }.onFailure { reportException(it) }
+        }, MoreExecutors.directExecutor())
 
         scope.launch {
             dataStore.data

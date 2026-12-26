@@ -46,7 +46,23 @@
 }
 
 # @Serializable and @Polymorphic are used at runtime for polymorphic serialization.
--keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-keepattributes Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations,AnnotationDefault,SourceFile,LineNumberTable
+
+# Keep kotlinx.serialization generated serializers and companions
+-keep class kotlinx.serialization.** { *; }
+-keepclassmembers class **$$serializer { *; }
+-keep class com.gumlaybeg.op.innertube.models.** { *; }
+-keep class com.gumlaybeg.op.kugou.models.** { *; }
+-keep class com.gumlaybeg.op.lrclib.models.** { *; }
+-keep class com.my.kizzy.gateway.entities.** { *; }
+-keep class com.gumlaybeg.op.db.** { *; }
+
+# Keep Ktor engines & ServiceLoader providers so HttpClient() works under R8
+-keep class * implements io.ktor.client.engine.HttpClientEngineContainer {
+    public <init>();
+}
+-keep class io.ktor.client.engine.** { *; }
+-dontwarn io.ktor.**
 
 -dontwarn javax.servlet.ServletContainerInitializer
 -dontwarn org.bouncycastle.jsse.BCSSLParameters

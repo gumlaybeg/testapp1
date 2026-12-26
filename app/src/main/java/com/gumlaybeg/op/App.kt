@@ -2,7 +2,9 @@ package com.gumlaybeg.op
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.os.Build
+import android.util.Log
 import android.widget.Toast
 import android.widget.Toast.LENGTH_SHORT
 import androidx.datastore.preferences.core.edit
@@ -35,6 +37,7 @@ import com.gumlaybeg.op.utils.dataStore
 import com.gumlaybeg.op.utils.get
 import com.gumlaybeg.op.utils.reportException
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -51,90 +54,122 @@ import java.util.Locale
 class App : Application(), ImageLoaderFactory {
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate() {
+        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            try {
+                val trace = "Thread: ${thread.name}\n\n${Log.getStackTraceString(throwable)}"
+                val intent = Intent(this, CrashActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    putExtra(CrashActivity.EXTRA_STACK_TRACE, trace)
+                }
+                startActivity(intent)
+                android.os.Process.killProcess(android.os.Process.myPid())
+                kotlin.system.exitProcess(10)
+            } catch (_: Throwable) {
+                defaultHandler?.uncaughtException(thread, throwable)
+            }
+        }
+
         super.onCreate()
         instance = this;
         Timber.plant(Timber.DebugTree())
 
         val locale = Locale.getDefault()
         val languageTag = locale.toLanguageTag().replace("-Hant", "") // replace zh-Hant-* to zh-*
-        YouTube.locale = YouTubeLocale(
-            gl = dataStore[ContentCountryKey]?.takeIf { it != SYSTEM_DEFAULT }
-                ?: locale.country.takeIf { it in CountryCodeToName }
-                ?: "US",
-            hl = dataStore[ContentLanguageKey]?.takeIf { it != SYSTEM_DEFAULT }
-                ?: locale.language.takeIf { it in LanguageCodeToName }
-                ?: languageTag.takeIf { it in LanguageCodeToName }
-                ?: "en"
-        )
-        if (languageTag == "zh-TW") {
-            KuGou.useTraditionalChinese = true
-        }
-
-        if (dataStore[ProxyEnabledKey] == true) {
-            try {
-                YouTube.proxy = Proxy(
-                    dataStore[ProxyTypeKey].toEnum(defaultValue = Proxy.Type.HTTP),
-                    dataStore[ProxyUrlKey]!!.toInetSocketAddress()
-                )
-            } catch (e: Exception) {
-                Toast.makeText(this, "Failed to parse proxy url.", LENGTH_SHORT).show()
-                reportException(e)
+        try {
+            YouTube.locale = YouTubeLocale(
+                gl = dataStore[ContentCountryKey]?.takeIf { it != SYSTEM_DEFAULT }
+                    ?: locale.country.takeIf { it in CountryCodeToName }
+                    ?: "US",
+                hl = dataStore[ContentLanguageKey]?.takeIf { it != SYSTEM_DEFAULT }
+                    ?: locale.language.takeIf { it in LanguageCodeToName }
+                    ?: languageTag.takeIf { it in LanguageCodeToName }
+                    ?: "en"
+            )
+            if (languageTag == "zh-TW") {
+                KuGou.useTraditionalChinese = true
             }
+
+            if (dataStore[ProxyEnabledKey] == true) {
+                try {
+                    YouTube.proxy = Proxy(
+                        dataStore[ProxyTypeKey].toEnum(defaultValue = Proxy.Type.HTTP),
+                        dataStore[ProxyUrlKey]!!.toInetSocketAddress()
+                    )
+                } catch (e: Exception) {
+                    Toast.makeText(this, "Failed to parse proxy url.", LENGTH_SHORT).show()
+                    reportException(e)
+                }
+            }
+
+            if (dataStore[UseLoginForBrowse] != false) {
+                YouTube.useLoginForBrowse = true
+            }
+        } catch (t: Throwable) {
+            reportException(t)
         }
 
-        if (dataStore[UseLoginForBrowse] != false) {
-            YouTube.useLoginForBrowse = true
+        val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+            reportException(throwable)
         }
 
-        GlobalScope.launch {
+        GlobalScope.launch(exceptionHandler) {
             dataStore.data
                 .map { it[VisitorDataKey] }
                 .distinctUntilChanged()
                 .collect { visitorData ->
-                    YouTube.visitorData = visitorData
-                        ?.takeIf { it != "null" } // Previously visitorData was sometimes saved as "null" due to a bug
-                        ?: YouTube.visitorData().onFailure {
-                            withContext(Dispatchers.Main) {
-                                Toast.makeText(this@App, "Failed to get visitorData.", LENGTH_SHORT)
-                                    .show()
+                    try {
+                        YouTube.visitorData = visitorData
+                            ?.takeIf { it != "null" } // Previously visitorData was sometimes saved as "null" due to a bug
+                            ?: YouTube.visitorData().onFailure {
+                                withContext(Dispatchers.Main) {
+                                    Toast.makeText(this@App, "Failed to get visitorData.", LENGTH_SHORT)
+                                        .show()
+                                }
+                                reportException(it)
+                            }.getOrNull()?.also { newVisitorData ->
+                                dataStore.edit { settings ->
+                                    settings[VisitorDataKey] = newVisitorData
+                                }
                             }
-                            reportException(it)
-                        }.getOrNull()?.also { newVisitorData ->
-                            dataStore.edit { settings ->
-                                settings[VisitorDataKey] = newVisitorData
-                            }
-                        }
+                    } catch (t: Throwable) {
+                        reportException(t)
+                    }
                 }
         }
-        GlobalScope.launch {
+        GlobalScope.launch(exceptionHandler) {
             dataStore.data
                 .map { it[DataSyncIdKey] }
                 .distinctUntilChanged()
                 .collect { dataSyncId ->
-                    YouTube.dataSyncId = dataSyncId?.let {
-                        /*
-                         * Workaround to avoid breaking older installations that have a dataSyncId
-                         * that contains "||" in it.
-                         * If the dataSyncId ends with "||" and contains only one id, then keep the
-                         * id before the "||".
-                         * If the dataSyncId contains "||" and is not at the end, then keep the
-                         * second id.
-                         * This is needed to keep using the same account as before.
-                         */
-                        it.takeIf { !it.contains("||") }
-                            ?: it.takeIf { it.endsWith("||") }?.substringBefore("||")
-                            ?: it.substringAfter("||")
+                    try {
+                        YouTube.dataSyncId = dataSyncId?.let {
+                            /*
+                             * Workaround to avoid breaking older installations that have a dataSyncId
+                             * that contains "||" in it.
+                             * If the dataSyncId ends with "||" and contains only one id, then keep the
+                             * id before the "||".
+                             * If the dataSyncId contains "||" and is not at the end, then keep the
+                             * second id.
+                             * This is needed to keep using the same account as before.
+                             */
+                            it.takeIf { !it.contains("||") }
+                                ?: it.takeIf { it.endsWith("||") }?.substringBefore("||")
+                                ?: it.substringAfter("||")
+                        }
+                    } catch (t: Throwable) {
+                        reportException(t)
                     }
                 }
         }
-        GlobalScope.launch {
+        GlobalScope.launch(exceptionHandler) {
             dataStore.data
                 .map { it[InnerTubeCookieKey] }
                 .distinctUntilChanged()
                 .collect { cookie ->
                     try {
                         YouTube.cookie = cookie
-                    } catch (e: Exception) {
+                    } catch (e: Throwable) {
                         // we now allow user input now, here be the demons. This serves as a last ditch effort to avoid a crash loop
                         Timber.e("Could not parse cookie. Clearing existing cookie. %s", e.message)
                         forgetAccount(this@App)

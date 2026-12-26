@@ -1,23 +1,34 @@
 package com.gumlaybeg.op.utils
 
-import io.ktor.client.HttpClient
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 
 object Updater {
-    private val client = HttpClient()
     var lastCheckTime = -1L
         private set
 
     suspend fun getLatestVersionName(): Result<String> =
-        runCatching {
-            val response =
-                client.get("https://api.github.com/repos/Arturo254/OpenTune/releases/latest")
-                    .bodyAsText()
-            val json = JSONObject(response)
-            val versionName = json.getString("name")
-            lastCheckTime = System.currentTimeMillis()
-            versionName
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val connection = (URL("https://api.github.com/repos/Arturo254/OpenTune/releases/latest")
+                    .openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 10_000
+                    readTimeout = 10_000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                }
+                try {
+                    val response = connection.inputStream.bufferedReader().use { it.readText() }
+                    val json = JSONObject(response)
+                    val versionName = json.getString("name")
+                    lastCheckTime = System.currentTimeMillis()
+                    versionName
+                } finally {
+                    connection.disconnect()
+                }
+            }
         }
 }
