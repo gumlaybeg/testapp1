@@ -3,6 +3,7 @@ package com.arturo254.opentune.ui.component
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,20 +16,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsCategory(
     title: String? = null,
@@ -38,51 +40,58 @@ fun SettingsCategory(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
+            .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
     ) {
         // Section title
         title?.let {
             Text(
                 text = it,
                 style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 0.dp, bottom = 8.dp, top = 8.dp)
+                modifier = Modifier.padding(start = 8.dp, bottom = 8.dp, top = 12.dp)
             )
         }
 
-        // Settings card
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .animateContentSize(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        // Expressive segmented list group (MD3E)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Column {
-                items.forEachIndexed { index, item ->
-                    Material3SettingsItemRow(
-                        item = item,
-                        showDivider = index < items.size - 1
-                    )
-                }
+            items.forEachIndexed { index, item ->
+                val isFirst = index == 0
+                val isLast = index == items.size - 1
+                val topRadius = if (isFirst) 24.dp else 6.dp
+                val bottomRadius = if (isLast) 24.dp else 6.dp
+                Material3SettingsItemRow(
+                    item = item,
+                    shape = RoundedCornerShape(
+                        topStart = topRadius,
+                        topEnd = topRadius,
+                        bottomStart = bottomRadius,
+                        bottomEnd = bottomRadius,
+                    ),
+                )
             }
         }
     }
 }
 
-/** Individual settings item row with Material 3 styling */
+/** Individual settings item row with Material 3 Expressive segmented styling */
 @Composable
 private fun Material3SettingsItemRow(
     item: SettingsCategoryItem,
-    showDivider: Boolean
+    shape: RoundedCornerShape,
 ) {
-    Column {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 0.dp,
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
                 .clickable(
                     enabled = item.onClick != null,
                     onClick = { item.onClick?.invoke() }
@@ -90,16 +99,18 @@ private fun Material3SettingsItemRow(
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Icon with background
+            // Icon with expressive tonal container
             item.icon?.let { icon ->
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(
-                            MaterialTheme.colorScheme.primary.copy(
-                                alpha = if (item.isHighlighted) 0.15f else 0.1f
-                            )
+                            if (item.isHighlighted) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
+                            }
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -115,10 +126,10 @@ private fun Material3SettingsItemRow(
                                 painter = icon,
                                 contentDescription = null,
                                 tint = if (item.isHighlighted)
-                                    MaterialTheme.colorScheme.primary
+                                    MaterialTheme.colorScheme.onPrimaryContainer
                                 else
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
-                                modifier = Modifier.size(24.dp)
+                                    MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(22.dp)
                             )
                         }
                     } else {
@@ -126,10 +137,10 @@ private fun Material3SettingsItemRow(
                             painter = icon,
                             contentDescription = null,
                             tint = if (item.isHighlighted)
-                                MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             else
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
-                            modifier = Modifier.size(24.dp)
+                                MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                 }
@@ -141,12 +152,10 @@ private fun Material3SettingsItemRow(
             Column(
                 modifier = Modifier.weight(1f)
             ) {
-                // Title content
                 ProvideTextStyle(MaterialTheme.typography.titleMedium) {
                     item.title()
                 }
 
-                // Description if provided
                 item.description?.let { desc ->
                     Spacer(modifier = Modifier.height(2.dp))
                     desc()
@@ -158,18 +167,6 @@ private fun Material3SettingsItemRow(
                 Spacer(modifier = Modifier.width(8.dp))
                 trailing()
             }
-        }
-
-        // Divider
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(
-                    start = if (item.icon != null) 76.dp else 20.dp,
-                    end = 20.dp
-                ),
-                thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-            )
         }
     }
 }

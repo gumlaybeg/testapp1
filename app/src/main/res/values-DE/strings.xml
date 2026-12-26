@@ -345,7 +345,7 @@
     <string name="backup_create_failed">Sicherung konnte nicht erstellt werden</string>
     <string name="restore_failed">Wiederherstellen der Sicherung fehlgeschlagen</string>
     <string name="discord_integration">Discord-Integration</string>
-    <string name="discord_information">OpenTune benutzt die KizzyRPC Bibliothek um den Status deines Discord Accounts festzulegen. Dies beinhaltet die Nutzung der Discord Gateway-Verbindung, was als Verletzung der Discord Servicebedingungen angesehen werden kann. Es gibt jedoch keine bekannten Fälle, in denen Benutzerkonten aus diesem Grund gesperrt werden. Die Nutzung erfolgt auf eigene Gefahr. OpenTune extrahiert nur das Token, alles andere wird lokal gespeichert.</string>
+    <string name="discord_information">淫乐 benutzt die KizzyRPC Bibliothek um den Status deines Discord Accounts festzulegen. Dies beinhaltet die Nutzung der Discord Gateway-Verbindung, was als Verletzung der Discord Servicebedingungen angesehen werden kann. Es gibt jedoch keine bekannten Fälle, in denen Benutzerkonten aus diesem Grund gesperrt werden. Die Nutzung erfolgt auf eigene Gefahr. 淫乐 extrahiert nur das Token, alles andere wird lokal gespeichert.</string>
     <string name="dismiss">Verwerfen</string>
     <string name="options">Optionen</string>
     <string name="preview">Vorschau</string>

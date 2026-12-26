@@ -3,7 +3,7 @@
 plugins {
     id("com.android.application")
     kotlin("android")
-    kotlin("plugin.serialization") version "2.1.0"
+    kotlin("plugin.serialization") version "2.2.0"
     kotlin("kapt")
     alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.ksp)
@@ -13,10 +13,10 @@ plugins {
 android {
     namespace = "com.arturo254.opentune"
     //noinspection GradleDependency
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.Arturo254.opentune"
+        applicationId = "com.gumlaybeg.op"
         minSdk = 24
         targetSdk = 35
         versionCode = 122
@@ -67,7 +67,6 @@ android {
     }
 
     kotlinOptions {
-        freeCompilerArgs = freeCompilerArgs + "-Xcontext-receivers"
         jvmTarget = "21"
     }
 

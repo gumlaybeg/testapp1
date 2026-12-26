@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,6 +12,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,17 +25,19 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.arturo254.opentune.R
 import com.arturo254.opentune.ui.screens.OptionStats
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun <E> ChipsRow(
     chips: List<Pair<E, String>>,
@@ -57,27 +60,33 @@ fun <E> ChipsRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Spacer(Modifier.width(12.dp))
-
         chips.forEach { (value, label) ->
-            FilterChip(
-                label = { Text(label) },
-                selected = currentValue == value,
-                colors = FilterChipDefaults.filterChipColors(
+            ToggleButton(
+                checked = currentValue == value,
+                onCheckedChange = { onValueUpdate(value) },
+                shapes = ToggleButtonDefaults.shapesFor(40.dp),
+                colors = ToggleButtonDefaults.toggleButtonColors(
                     containerColor = containerColor,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
-                onClick = { onValueUpdate(value) },
-                shape = RoundedCornerShape(16.dp),
-                border = null
-            )
-
-            Spacer(Modifier.width(8.dp))
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @SuppressLint("UnusedContentLambdaTargetStateParameter")
 @Composable
 fun <Int> ChoiceChipsRow(
@@ -93,8 +102,8 @@ fun <Int> ChoiceChipsRow(
     var expandIconDegree by remember { mutableFloatStateOf(0f) }
     val rotationAnimation by animateFloatAsState(
         targetValue = expandIconDegree,
-        animationSpec = tween(durationMillis = 400),
-        label = "",
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "chip_expand_rotation",
     )
 
     Row(
@@ -102,6 +111,7 @@ fun <Int> ChoiceChipsRow(
             modifier
                 .fillMaxWidth()
                 .padding(start = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         var expanded by remember { mutableStateOf(false) }
 
@@ -139,8 +149,8 @@ fun <Int> ChoiceChipsRow(
 
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandIn() + fadeIn(),
-                exit = shrinkOut() + fadeOut(),
+                enter = expandIn(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeIn(),
+                exit = shrinkOut(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(),
             ) {
                 DropdownMenu(
                     modifier = Modifier.padding(start = 12.dp),
@@ -167,27 +177,34 @@ fun <Int> ChoiceChipsRow(
         AnimatedContent(
             targetState = selectedOption,
             transitionSpec = { slideInHorizontally() + fadeIn() togetherWith slideOutHorizontally() + fadeOut() },
-            label = "",
+            label = "choice_chips_content",
         ) {
             Row(
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 chips.forEach { (value, label) ->
                     Spacer(Modifier.width(8.dp))
 
-                    FilterChip(
-                        label = { Text(label) },
-                        selected = currentValue == value,
-                        colors = FilterChipDefaults.filterChipColors(
+                    ToggleButton(
+                        checked = currentValue == value,
+                        onCheckedChange = { onValueUpdate(value) },
+                        shapes = ToggleButtonDefaults.shapesFor(40.dp),
+                        colors = ToggleButtonDefaults.toggleButtonColors(
                             containerColor = containerColor,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         ),
-                        onClick = { onValueUpdate(value) },
-                        shape = RoundedCornerShape(16.dp),
-                        border = null
-                    )
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
                 }
             }
         }

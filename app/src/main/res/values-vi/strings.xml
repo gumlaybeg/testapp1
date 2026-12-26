@@ -334,7 +334,7 @@
     <string name="backup_create_failed">Không thể tạo bản sao lưu</string>
     <string name="restore_failed">Không khôi phục được bản sao lưu</string>
     <string name="discord_integration">Tích hợp Discord</string>
-    <string name="discord_information">OpenTune sử dụng thư viện KizzyRPC để thiết lập trạng thái tài khoản Discord của bạn. Việc này liên quan đến việc sử dụng kết nối Discord Gateway, có thể bị coi là vi phạm Điều khoản Dịch vụ (TOS) của Discord. Tuy nhiên, không có một trường hợp nào mà một người dùng đã bị cấm vì sử dụng thứ này. OpenTunne sẽ chỉ trích xuất Token của bạn và mọi thứ khác sẽ được lưu trữ cục bộ.</string>
+    <string name="discord_information">淫乐 sử dụng thư viện KizzyRPC để thiết lập trạng thái tài khoản Discord của bạn. Việc này liên quan đến việc sử dụng kết nối Discord Gateway, có thể bị coi là vi phạm Điều khoản Dịch vụ (TOS) của Discord. Tuy nhiên, không có một trường hợp nào mà một người dùng đã bị cấm vì sử dụng thứ này. 淫乐 sẽ chỉ trích xuất Token của bạn và mọi thứ khác sẽ được lưu trữ cục bộ.</string>
     <string name="dismiss">Loại bỏ</string>
     <string name="options">Tùy chỉnh</string>
     <string name="preview">Xem trước</string>

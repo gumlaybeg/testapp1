@@ -41,11 +41,12 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -331,9 +332,9 @@ fun AvatarSelector(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 if (uiState.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
+                    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+                    LoadingIndicator(
+                        modifier = Modifier.size(20.dp),
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -533,7 +534,8 @@ private fun DiceBearAvatarDialog(
                         .height(200.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+                    LoadingIndicator()
                 }
             } else {
                 LazyVerticalGrid(
@@ -700,9 +702,9 @@ private fun CurrentAvatarDisplay(
     ) {
         when {
             isLoading -> {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(40.dp),
-                    strokeWidth = 3.dp,
+                @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+                LoadingIndicator(
+                    modifier = Modifier.size(44.dp),
                     color = MaterialTheme.colorScheme.primary
                 )
             }

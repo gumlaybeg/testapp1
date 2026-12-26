@@ -30,8 +30,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.Text
@@ -39,6 +43,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.surfaceColorAtElevation
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -169,7 +174,7 @@ fun UserCard(
 }
 
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AboutScreen(
     navController: NavController,
@@ -178,6 +183,7 @@ fun AboutScreen(
     ) {
     val uriHandler = LocalUriHandler.current
     val shimmerBrush = shimmerEffect()
+    val logoShape = MaterialShapes.Cookie9Sided.toShape()
 
     Column(
         modifier = Modifier
@@ -188,22 +194,23 @@ fun AboutScreen(
     ) {
         Spacer(Modifier.height(20.dp))
 
-        // Image with shimmer effect
+        // Expressive shape-masked logo with shimmer effect
         Box(
             modifier = Modifier
-                .size(90.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceColorAtElevation(NavigationBarDefaults.Elevation))
+                .size(104.dp)
+                .clip(logoShape)
+                .background(MaterialTheme.colorScheme.primaryContainer)
         ) {
             Image(
                 painter = painterResource(R.drawable.opentune_monochrome),
-                contentDescription = null,
+                contentDescription = "淫乐",
                 colorFilter = ColorFilter.tint(
-                    MaterialTheme.colorScheme.onBackground,
+                    MaterialTheme.colorScheme.onPrimaryContainer,
                     BlendMode.SrcIn
                 ),
                 modifier = Modifier
                     .matchParentSize()
+                    .padding(16.dp)
                     .clickable { }
             )
 
@@ -220,10 +227,10 @@ fun AboutScreen(
             verticalAlignment = Alignment.Top,
         ) {
             Text(
-                text = "OpenTune",
-                style = MaterialTheme.typography.headlineSmall,
+                text = "淫乐",
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
             )
         }
 
@@ -283,80 +290,66 @@ fun AboutScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(28.dp), // Bordes muy redondeados estilo MD3
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant, // Color de fondo MD3
-            )
+        HorizontalFloatingToolbar(
+            expanded = true,
+            colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            Row(
-                modifier = Modifier
-                    .padding(8.dp)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
+            IconButton(
+                onClick = { uriHandler.openUri("https://www.facebook.com/Arturo254") }
             ) {
-                IconButton(
-                    onClick = { uriHandler.openUri("https://www.facebook.com/Arturo254") }
-                ) {
-                    Icon(
-                        modifier = Modifier.size(20.dp),
-                        painter = painterResource(R.drawable.facebook),
-                        contentDescription = null
-                    )
-                }
-                IconButton(
-                    onClick = { uriHandler.openUri("https://www.instagram.com/arturocg.dev/") }
-                ) {
-                    Icon(
-                        modifier = Modifier.size(20.dp),
-                        painter = painterResource(R.drawable.instagram),
-                        contentDescription = null
-                    )
-                }
-                IconButton(
-                    onClick = { uriHandler.openUri("https://github.com/Arturo254/OpenTune") }
-                ) {
-                    Icon(
-                        modifier = Modifier.size(20.dp),
-                        painter = painterResource(R.drawable.github),
-                        contentDescription = null
-                    )
-                }
-                IconButton(
-                    onClick = { uriHandler.openUri("https://www.paypal.me/OpenTune") }
-                ) {
-                    Icon(
-                        modifier = Modifier.size(20.dp),
-                        contentDescription = null,
-                        painter = painterResource(R.drawable.paypal)
-                    )
-                }
+                Icon(
+                    modifier = Modifier.size(20.dp),
+                    painter = painterResource(R.drawable.facebook),
+                    contentDescription = null
+                )
+            }
+            IconButton(
+                onClick = { uriHandler.openUri("https://www.instagram.com/arturocg.dev/") }
+            ) {
+                Icon(
+                    modifier = Modifier.size(20.dp),
+                    painter = painterResource(R.drawable.instagram),
+                    contentDescription = null
+                )
+            }
+            IconButton(
+                onClick = { uriHandler.openUri("https://github.com/Arturo254/OpenTune") }
+            ) {
+                Icon(
+                    modifier = Modifier.size(20.dp),
+                    painter = painterResource(R.drawable.github),
+                    contentDescription = null
+                )
+            }
+            IconButton(
+                onClick = { uriHandler.openUri("https://www.paypal.me/OpenTune") }
+            ) {
+                Icon(
+                    modifier = Modifier.size(20.dp),
+                    contentDescription = null,
+                    painter = painterResource(R.drawable.paypal)
+                )
+            }
 
-                IconButton(
-                    onClick = { uriHandler.openUri("https://g.dev/Arturo254") }
-                ) {
-                    Icon(
-                        modifier = Modifier.size(20.dp),
-                        contentDescription = null,
-                        painter = painterResource(R.drawable.google)
-                    )
-                }
+            IconButton(
+                onClick = { uriHandler.openUri("https://g.dev/Arturo254") }
+            ) {
+                Icon(
+                    modifier = Modifier.size(20.dp),
+                    contentDescription = null,
+                    painter = painterResource(R.drawable.google)
+                )
+            }
 
-
-                IconButton(
-                    onClick = { uriHandler.openUri("https://opentune.netlify.app/") }
-                ) {
-                    Icon(
-                        modifier = Modifier.size(22.dp),
-                        contentDescription = null,
-                        painter = painterResource(R.drawable.resource_public)
-                    )
-                }
+            IconButton(
+                onClick = { uriHandler.openUri("https://opentune.netlify.app/") }
+            ) {
+                Icon(
+                    modifier = Modifier.size(22.dp),
+                    contentDescription = null,
+                    painter = painterResource(R.drawable.resource_public)
+                )
             }
         }
         Spacer(Modifier.height(20.dp))

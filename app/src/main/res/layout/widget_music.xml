@@ -8,7 +8,7 @@
     android:minHeight="120dp"
     android:padding="@dimen/widget_padding">
 
-    <!-- Logo OpenTune -->
+    <!-- Logo 淫乐 -->
     <ImageView
         android:id="@+id/widget_logo"
         android:layout_width="24dp"
@@ -18,7 +18,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
         android:alpha="0.8"
-        android:contentDescription="OpenTune"
+        android:contentDescription="淫乐"
         android:src="@drawable/opentune" />
 
     <!-- Contenido principal -->

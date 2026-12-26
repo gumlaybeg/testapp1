@@ -15,7 +15,7 @@ plugins {
 }
 
 
-rootProject.name = "OpenTune"
+rootProject.name = "淫乐"
 include(":app")
 include(":innertube")
 include(":kugou")

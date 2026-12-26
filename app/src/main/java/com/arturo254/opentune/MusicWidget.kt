@@ -107,14 +107,14 @@ class MusicWidget : AppWidgetProvider() {
     }
 
     companion object {
-        const val ACTION_PLAY_PAUSE = "com.Arturo254.opentune.ACTION_PLAY_PAUSE"
-        const val ACTION_PREV = "com.Arturo254.opentune.ACTION_PREV"
-        const val ACTION_NEXT = "com.Arturo254.opentune.ACTION_NEXT"
-        const val ACTION_SHUFFLE = "com.Arturo254.opentune.ACTION_SHUFFLE"
-        const val ACTION_LIKE = "com.Arturo254.opentune.ACTION_LIKE"
-        const val ACTION_REPLAY = "com.Arturo254.opentune.ACTION_REPLAY"
-        const val ACTION_STATE_CHANGED = "com.Arturo254.opentune.ACTION_STATE_CHANGED"
-        const val ACTION_UPDATE_PROGRESS = "com.Arturo254.opentune.ACTION_UPDATE_PROGRESS"
+        const val ACTION_PLAY_PAUSE = "com.gumlaybeg.op.ACTION_PLAY_PAUSE"
+        const val ACTION_PREV = "com.gumlaybeg.op.ACTION_PREV"
+        const val ACTION_NEXT = "com.gumlaybeg.op.ACTION_NEXT"
+        const val ACTION_SHUFFLE = "com.gumlaybeg.op.ACTION_SHUFFLE"
+        const val ACTION_LIKE = "com.gumlaybeg.op.ACTION_LIKE"
+        const val ACTION_REPLAY = "com.gumlaybeg.op.ACTION_REPLAY"
+        const val ACTION_STATE_CHANGED = "com.gumlaybeg.op.ACTION_STATE_CHANGED"
+        const val ACTION_UPDATE_PROGRESS = "com.gumlaybeg.op.ACTION_UPDATE_PROGRESS"
 
         fun updateAllWidgets(context: Context) {
             val appWidgetManager = AppWidgetManager.getInstance(context)

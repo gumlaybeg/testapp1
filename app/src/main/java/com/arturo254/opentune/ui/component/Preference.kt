@@ -57,7 +57,7 @@ fun PreferenceEntry(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(20.dp))
             .clickable(
                 enabled = isEnabled && onClick != null,
                 onClick = onClick ?: {},
@@ -66,14 +66,14 @@ fun PreferenceEntry(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Icon with background
+        // Icon with expressive tonal background
         if (icon != null) {
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
                     ),
                 contentAlignment = Alignment.Center
             ) {

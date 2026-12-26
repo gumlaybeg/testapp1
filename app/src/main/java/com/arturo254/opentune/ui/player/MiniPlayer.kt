@@ -34,7 +34,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -57,9 +57,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -130,10 +133,7 @@ fun MiniPlayer(
     var dragStartTime by remember { mutableLongStateOf(0L) }
     var totalDragDistance by remember { mutableFloatStateOf(0f) }
 
-    val animationSpec = spring<Float>(
-        dampingRatio = Spring.DampingRatioNoBouncy,
-        stiffness = Spring.StiffnessLow
-    )
+    val animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
 
     val overlayAlpha by animateFloatAsState(
         targetValue = if (isPlaying) 0.0f else 0.4f,
@@ -270,14 +270,23 @@ fun MiniPlayer(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier.size(48.dp)
                     ) {
-                        // Circular progress indicator around the play button
+                        // Expressive wavy circular progress indicator around the play button (M3 1.5.0)
                         if (duration > 0) {
-                            CircularProgressIndicator(
+                            val density = LocalDensity.current
+                            val progressStroke = remember(density) {
+                                Stroke(width = with(density) { 3.dp.toPx() }, cap = StrokeCap.Round)
+                            }
+                            val trackStroke = remember(density) {
+                                Stroke(width = with(density) { 2.dp.toPx() }, cap = StrokeCap.Round)
+                            }
+                            CircularWavyProgressIndicator(
                                 progress = { (position.toFloat() / duration).coerceIn(0f, 1f) },
                                 modifier = Modifier.size(48.dp),
                                 color = MaterialTheme.colorScheme.primary,
-                                strokeWidth = 3.dp,
-                                trackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+                                trackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                                stroke = progressStroke,
+                                trackStroke = trackStroke,
+                                amplitude = { if (isPlaying) 1f else 0f },
                             )
                         }
 
