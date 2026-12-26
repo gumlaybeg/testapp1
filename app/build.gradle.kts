@@ -133,6 +133,7 @@ dependencies {
     implementation(libs.hilt)
     implementation("org.jsoup:jsoup:1.18.1")
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
 
     implementation(projects.innertube)
     implementation(libs.innertubex)
