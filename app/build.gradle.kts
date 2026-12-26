@@ -11,7 +11,7 @@ plugins {
 }
 
 android {
-    namespace = "com.arturo254.opentune"
+    namespace = "com.gumlaybeg.op"
     //noinspection GradleDependency
     compileSdk = 37
 
@@ -141,6 +141,7 @@ dependencies {
     kapt(libs.hilt.compiler)
 
     implementation(projects.innertube)
+    implementation(libs.innertubex)
     implementation(projects.kugou)
     implementation(projects.lrclib)
     implementation(projects.kizzy)
