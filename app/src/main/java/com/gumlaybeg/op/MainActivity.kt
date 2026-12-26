@@ -524,9 +524,11 @@ class MainActivity : ComponentActivity() {
                         WindowInsets(bottom = contentBottom)
                     }
 
-                    val playerAwareWindowInsets = remember(playerAwareBottomInset) {
-                        WindowInsets.systemBars
-                            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+                    val systemBarsTopAndHorizontal = WindowInsets.systemBars.only(
+                        WindowInsetsSides.Horizontal + WindowInsetsSides.Top
+                    )
+                    val playerAwareWindowInsets = remember(systemBarsTopAndHorizontal, playerAwareBottomInset) {
+                        systemBarsTopAndHorizontal
                             .add(WindowInsets(top = AppBarHeight))
                             .add(playerAwareBottomInset)
                     }
@@ -692,7 +694,6 @@ class MainActivity : ComponentActivity() {
                                                 searchBarActive = false
                                                 focusManager.clearFocus()
                                             },
-                                            pureBlack = pureBlack && useDarkTheme,
                                         )
                                     }
                                 }

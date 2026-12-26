@@ -61,6 +61,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -196,8 +197,8 @@ fun BottomSheetPlayer(
     val rotateBackground by rememberPreference(RotateBackgroundKey, defaultValue = false)
 
     val smallButtonShape = remember(smallButtonsShapeName) {
-        getSmallButtonShape(smallButtonsShapeName).toShape()
-    }
+        getSmallButtonShape(smallButtonsShapeName)
+    }.toShape()
 
     var position by remember { mutableLongStateOf(playerConnection.player.currentPosition) }
     var duration by remember { mutableLongStateOf(playerConnection.player.duration) }
@@ -500,7 +501,6 @@ fun BottomSheetPlayer(
             }
         },
         onDismiss = {
-            playerConnection.service.clearAutomix()
             playerConnection.player.stop()
             playerConnection.player.clearMediaItems()
         },
@@ -688,10 +688,24 @@ fun BottomSheetPlayer(
                                 )
                             }
                             SliderStyle.SLIM -> {
+                                val slimRangeEnd = if (safeDuration > 0L) safeDuration.toFloat() else 1f
+                                val slimSliderState = remember(slimRangeEnd) {
+                                    SliderState(
+                                        value = currentSliderValue.coerceIn(0f, slimRangeEnd),
+                                        trackRange = 0f..slimRangeEnd,
+                                    )
+                                }
+                                LaunchedEffect(currentSliderValue, slimRangeEnd) {
+                                    if (sliderPosition == null) {
+                                        slimSliderState.value = currentSliderValue.coerceIn(0f, slimRangeEnd)
+                                    }
+                                }
                                 Slider(
-                                    value = currentSliderValue,
-                                    valueRange = 0f..(if (safeDuration > 0L) safeDuration.toFloat() else 1f),
-                                    onValueChange = { sliderPosition = it.toLong() },
+                                    state = slimSliderState,
+                                    onValueChange = {
+                                        slimSliderState.value = it
+                                        sliderPosition = it.toLong()
+                                    },
                                     onValueChangeFinished = {
                                         sliderPosition?.let {
                                             playerConnection.seekTo(it)

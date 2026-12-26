@@ -203,11 +203,13 @@ fun OnlinePlaylistScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Button(
-                                        enabled = songs.isNotEmpty(),
+                                        enabled = songs.isNotEmpty() && currentPlaylist.playEndpoint != null,
                                         onClick = {
-                                            playerConnection.playQueue(
-                                                YouTubeQueue(currentPlaylist.playEndpoint),
-                                            )
+                                            currentPlaylist.playEndpoint?.let { endpoint ->
+                                                playerConnection.playQueue(
+                                                    YouTubeQueue(endpoint),
+                                                )
+                                            }
                                         },
                                         shape = MaterialTheme.shapes.large,
                                         modifier = Modifier.weight(1f),
@@ -222,11 +224,13 @@ fun OnlinePlaylistScreen(
                                     }
 
                                     FilledTonalButton(
-                                        enabled = songs.isNotEmpty(),
+                                        enabled = songs.isNotEmpty() && currentPlaylist.shuffleEndpoint != null,
                                         onClick = {
-                                            playerConnection.playQueue(
-                                                YouTubeQueue(currentPlaylist.shuffleEndpoint),
-                                            )
+                                            currentPlaylist.shuffleEndpoint?.let { endpoint ->
+                                                playerConnection.playQueue(
+                                                    YouTubeQueue(endpoint),
+                                                )
+                                            }
                                         },
                                         shape = MaterialTheme.shapes.large,
                                         modifier = Modifier.weight(1f),
@@ -256,8 +260,8 @@ fun OnlinePlaylistScreen(
                                                             browseId = currentPlaylist.id,
                                                             isEditable = currentPlaylist.isEditable,
                                                             remoteSongCount = songs.size,
-                                                            playEndpointParams = currentPlaylist.playEndpoint.params,
-                                                            shuffleEndpointParams = currentPlaylist.shuffleEndpoint.params,
+                                                            playEndpointParams = currentPlaylist.playEndpoint?.params,
+                                                            shuffleEndpointParams = currentPlaylist.shuffleEndpoint?.params,
                                                             radioEndpointParams = currentPlaylist.radioEndpoint?.params,
                                                         ).toggleLike()
                                                         insert(playlistEntity)

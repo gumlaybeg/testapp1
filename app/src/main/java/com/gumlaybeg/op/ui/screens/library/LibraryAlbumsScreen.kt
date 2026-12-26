@@ -100,7 +100,7 @@ fun LibraryAlbumsScreen(
                 checked = true,
                 onCheckedChange = { onDeselect() },
                 shapes = ToggleButtonDefaults.shapesFor(40.dp),
-                colors = ToggleButtonDefaults.toggleButtonColors(
+                colors = ToggleButtonDefaults.colors(
                     checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                     checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 ),

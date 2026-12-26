@@ -70,7 +70,7 @@ fun <E> ChipsRow(
                 checked = currentValue == value,
                 onCheckedChange = { onValueUpdate(value) },
                 shapes = ToggleButtonDefaults.shapesFor(40.dp),
-                colors = ToggleButtonDefaults.toggleButtonColors(
+                colors = ToggleButtonDefaults.colors(
                     containerColor = containerColor,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -193,7 +193,7 @@ fun <Int> ChoiceChipsRow(
                         checked = currentValue == value,
                         onCheckedChange = { onValueUpdate(value) },
                         shapes = ToggleButtonDefaults.shapesFor(40.dp),
-                        colors = ToggleButtonDefaults.toggleButtonColors(
+                        colors = ToggleButtonDefaults.colors(
                             containerColor = containerColor,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,

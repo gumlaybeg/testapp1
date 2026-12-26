@@ -935,6 +935,9 @@ interface DatabaseDao {
     @Delete
     fun delete(lyrics: LyricsEntity)
 
+    @Delete
+    fun delete(event: Event)
+
     @Transaction
     fun insert(
         mediaMetadata: MediaMetadata,

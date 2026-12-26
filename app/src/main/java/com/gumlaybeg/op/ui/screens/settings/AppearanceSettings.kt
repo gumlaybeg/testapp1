@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -279,19 +280,21 @@ fun AppearanceSettings(
                         }
                         .padding(16.dp)
                 ) {
-                    var sliderValue by remember {
-                        mutableFloatStateOf(0.5f)
+                    val sliderState = remember {
+                        SliderState(
+                            value = 0.5f,
+                            trackRange = 0f..1f,
+                        )
                     }
                     Slider(
-                        value = sliderValue,
-                        valueRange = 0f..1f,
+                        state = sliderState,
                         onValueChange = {
-                            sliderValue = it
+                            sliderState.value = it
                         },
                         thumb = { Spacer(modifier = Modifier.size(0.dp)) },
-                        track = { sliderState ->
+                        track = { state ->
                             PlayerSliderTrack(
-                                sliderState = sliderState,
+                                sliderState = state,
                                 colors = SliderDefaults.colors()
                             )
                         },

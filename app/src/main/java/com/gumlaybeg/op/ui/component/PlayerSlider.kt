@@ -30,7 +30,6 @@ fun PlayerSliderTrack(
     val activeTrackColor = colors.activeTrackColor
     val inactiveTickColor = colors.inactiveTickColor
     val activeTickColor = colors.activeTickColor
-    val valueRange = sliderState.valueRange
     Canvas(
         modifier
             .fillMaxWidth()
@@ -39,11 +38,7 @@ fun PlayerSliderTrack(
         drawTrack(
             stepsToTickFractions(sliderState.steps),
             0f,
-            calcFraction(
-                valueRange.start,
-                valueRange.endInclusive,
-                sliderState.value.coerceIn(valueRange.start, valueRange.endInclusive)
-            ),
+            sliderState.coercedValueAsFraction,
             inactiveTrackColor,
             activeTrackColor,
             inactiveTickColor,

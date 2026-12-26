@@ -710,7 +710,9 @@ fun HomeScreen(
                             ),
                         )
                         is AlbumItem -> playerConnection.playQueue(YouTubeAlbumRadio(picked.playlistId))
-                        is PlaylistItem -> playerConnection.playQueue(YouTubeQueue(picked.playEndpoint))
+                        is PlaylistItem -> picked.playEndpoint?.let { ep ->
+                            playerConnection.playQueue(YouTubeQueue(ep))
+                        }
                         is ArtistItem -> picked.radioEndpoint?.let { ep ->
                             playerConnection.playQueue(YouTubeQueue(ep))
                         }
