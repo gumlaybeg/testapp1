@@ -67,6 +67,7 @@ android {
 
     lint {
         disable += "MissingTranslation"
+        disable += "ExtraTranslation"
     }
 
     dependenciesInfo {
