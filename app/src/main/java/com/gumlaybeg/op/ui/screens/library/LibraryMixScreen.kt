@@ -1,8 +1,11 @@
 package com.gumlaybeg.op.ui.screens.library
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.asPaddingValues
@@ -19,10 +22,14 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,6 +42,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -50,7 +59,6 @@ import com.gumlaybeg.op.constants.GridItemSize
 import com.gumlaybeg.op.constants.GridItemsSizeKey
 import com.gumlaybeg.op.constants.GridThumbnailHeight
 import com.gumlaybeg.op.constants.LibraryViewType
-import com.gumlaybeg.op.constants.ListThumbnailSize
 import com.gumlaybeg.op.constants.MixSortDescendingKey
 import com.gumlaybeg.op.constants.MixSortType
 import com.gumlaybeg.op.constants.MixSortTypeKey
@@ -65,7 +73,6 @@ import com.gumlaybeg.op.ui.component.LibraryArtistGridItem
 import com.gumlaybeg.op.ui.component.LibraryArtistListItem
 import com.gumlaybeg.op.ui.component.LibraryPlaylistGridItem
 import com.gumlaybeg.op.ui.component.LibraryPlaylistListItem
-import com.gumlaybeg.op.ui.component.ListItem
 import com.gumlaybeg.op.ui.component.LocalMenuState
 import com.gumlaybeg.op.ui.component.SortHeader
 import com.gumlaybeg.op.utils.rememberEnumPreference
@@ -75,7 +82,7 @@ import java.text.Collator
 import java.time.ZoneOffset
 import java.util.Locale
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LibraryMixScreen(
     navController: NavController,
@@ -173,6 +180,79 @@ fun LibraryMixScreen(
         Triple(R.string.cached_playlist, R.drawable.cached, "cache_playlist/cached"),
     )
 
+    val quickBentoShape = remember { MaterialShapes.Cookie9Sided }.toShape()
+    val quickPlaylistsContent: @Composable () -> Unit = {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            quickPlaylists.chunked(2).forEachIndexed { rowIndex, rowItems ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    rowItems.forEachIndexed { colIndex, (titleRes, iconRes, route) ->
+                        val index = rowIndex * 2 + colIndex
+                        val cardColor = if (index == 0) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerLow
+                        }
+                        val badgeColor = when (index % 3) {
+                            0 -> MaterialTheme.colorScheme.primaryContainer
+                            1 -> MaterialTheme.colorScheme.secondaryContainer
+                            else -> MaterialTheme.colorScheme.tertiaryContainer
+                        }
+                        val badgeContentColor = when (index % 3) {
+                            0 -> MaterialTheme.colorScheme.onPrimaryContainer
+                            1 -> MaterialTheme.colorScheme.onSecondaryContainer
+                            else -> MaterialTheme.colorScheme.onTertiaryContainer
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(24.dp),
+                            color = cardColor,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(24.dp))
+                                .clickable { navController.navigate(route) },
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(quickBentoShape)
+                                        .background(badgeColor),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(iconRes),
+                                        contentDescription = null,
+                                        tint = badgeContentColor,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                                Text(
+                                    text = stringResource(titleRes),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         when (viewType) {
             LibraryViewType.LIST -> {
@@ -186,28 +266,8 @@ fun LibraryMixScreen(
                     item(key = "header", contentType = CONTENT_TYPE_HEADER) {
                         headerContent()
                     }
-                    items(
-                        items = quickPlaylists,
-                        key = { "quick_${it.third}" },
-                        contentType = { CONTENT_TYPE_PLAYLIST },
-                    ) { (titleRes, iconRes, route) ->
-                        ListItem(
-                            title = stringResource(titleRes),
-                            thumbnailContent = {
-                                Icon(
-                                    painter = painterResource(iconRes),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier
-                                        .size(ListThumbnailSize)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .padding(10.dp),
-                                )
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { navController.navigate(route) },
-                        )
+                    item(key = "quick_bento", contentType = CONTENT_TYPE_PLAYLIST) {
+                        quickPlaylistsContent()
                     }
                     items(
                         items = allItems,
@@ -274,28 +334,12 @@ fun LibraryMixScreen(
                     ) {
                         headerContent()
                     }
-                    items(
-                        items = quickPlaylists,
-                        key = { "quick_${it.third}" },
+                    item(
+                        key = "quick_bento",
                         span = { GridItemSpan(maxLineSpan) },
-                        contentType = { CONTENT_TYPE_PLAYLIST },
-                    ) { (titleRes, iconRes, route) ->
-                        ListItem(
-                            title = stringResource(titleRes),
-                            thumbnailContent = {
-                                Icon(
-                                    painter = painterResource(iconRes),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier
-                                        .size(ListThumbnailSize)
-                                        .padding(10.dp),
-                                )
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { navController.navigate(route) },
-                        )
+                        contentType = CONTENT_TYPE_PLAYLIST,
+                    ) {
+                        quickPlaylistsContent()
                     }
                     items(
                         items = allItems,

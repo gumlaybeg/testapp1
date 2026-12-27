@@ -498,7 +498,7 @@ class MainActivity : ComponentActivity() {
                     val effectiveNavBarHeight = if (shouldShowNavigationBar) {
                         (if (slimNav) 64.dp else NavigationBarHeight) + navBarBottomPadding
                     } else {
-                        0.dp
+                        navBarBottomPadding
                     }
 
                     val playerBottomSheetState = rememberBottomSheetState(
@@ -670,12 +670,10 @@ class MainActivity : ComponentActivity() {
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .padding(
-                                            bottom = with(density) {
-                                                if (!playerBottomSheetState.isDismissed) {
-                                                    MiniPlayerHeight
-                                                } else {
-                                                    0.dp
-                                                }
+                                            bottom = if (!playerBottomSheetState.isDismissed) {
+                                                MiniPlayerHeight + navBarBottomPadding
+                                            } else {
+                                                navBarBottomPadding
                                             }
                                         ),
                                 ) {

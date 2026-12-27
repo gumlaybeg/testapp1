@@ -16,10 +16,14 @@ import org.schabi.newpipe.extractor.services.youtube.YoutubeJavaScriptPlayerMana
 import java.io.IOException
 import java.net.Proxy
 
+import java.util.concurrent.TimeUnit
+
 private class NewPipeDownloaderImpl(proxy: Proxy?) : Downloader() {
 
     private val client = OkHttpClient.Builder()
         .proxy(proxy)
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(15, TimeUnit.SECONDS)
         .build()
 
     @Throws(IOException::class, ReCaptchaException::class)
@@ -73,26 +77,32 @@ object NewPipeUtils {
 
     fun getStreamUrl(format: PlayerResponse.StreamingData.Format, videoId: String): Result<String> =
         runCatching {
-            val url = format.url ?: format.signatureCipher?.let { signatureCipher ->
+            val directUrl = format.url
+            val url = directUrl ?: format.signatureCipher?.let { signatureCipher ->
                 val params = parseQueryString(signatureCipher)
                 val obfuscatedSignature = params["s"]
                     ?: throw ParsingException("Could not parse cipher signature")
                 val signatureParam = params["sp"]
                     ?: throw ParsingException("Could not parse cipher signature parameter")
-                val url = params["url"]?.let { URLBuilder(it) }
+                val builder = params["url"]?.let { URLBuilder(it) }
                     ?: throw ParsingException("Could not parse cipher url")
-                url.parameters[signatureParam] =
+                builder.parameters[signatureParam] =
                     YoutubeJavaScriptPlayerManager.deobfuscateSignature(
                         videoId,
                         obfuscatedSignature
                     )
-                url.toString()
+                builder.toString()
             } ?: throw ParsingException("Could not find format url")
 
-            return@runCatching YoutubeJavaScriptPlayerManager.getUrlWithThrottlingParameterDeobfuscated(
-                videoId,
-                url
-            )
+            return@runCatching runCatching {
+                YoutubeJavaScriptPlayerManager.getUrlWithThrottlingParameterDeobfuscated(
+                    videoId,
+                    url
+                )
+            }.getOrElse {
+                // Direct URLs (e.g., ANDROID_VR / IOS / ANDROID) often work without JS throttling deobfuscation.
+                directUrl ?: url
+            }
         }
 
 }

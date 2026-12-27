@@ -5,49 +5,49 @@ import androidx.media3.common.PlaybackException
 import com.gumlaybeg.op.innertube.NewPipeUtils
 import com.gumlaybeg.op.innertube.YouTube
 import com.gumlaybeg.op.innertube.models.YouTubeClient
+import com.gumlaybeg.op.innertube.models.YouTubeClient.Companion.ANDROID_VR_1_43_32
 import com.gumlaybeg.op.innertube.models.YouTubeClient.Companion.ANDROID_VR_NO_AUTH
 import com.gumlaybeg.op.innertube.models.YouTubeClient.Companion.IOS
 import com.gumlaybeg.op.innertube.models.YouTubeClient.Companion.MOBILE
 import com.gumlaybeg.op.innertube.models.YouTubeClient.Companion.TVHTML5_SIMPLY_EMBEDDED_PLAYER
 import com.gumlaybeg.op.innertube.models.YouTubeClient.Companion.WEB
 import com.gumlaybeg.op.innertube.models.YouTubeClient.Companion.WEB_CREATOR
+import com.gumlaybeg.op.innertube.models.YouTubeClient.Companion.WEB_EMBEDDED
 import com.gumlaybeg.op.innertube.models.YouTubeClient.Companion.WEB_REMIX
 import com.gumlaybeg.op.innertube.models.response.PlayerResponse
 import com.gumlaybeg.op.constants.AudioQuality
 import okhttp3.OkHttpClient
 import timber.log.Timber
+import java.util.concurrent.TimeUnit
 
 object YTPlayerUtils {
     private const val logTag = "YTPlayerUtils"
 
     private val httpClient = OkHttpClient.Builder()
         .proxy(YouTube.proxy)
+        .connectTimeout(12, TimeUnit.SECONDS)
+        .readTimeout(12, TimeUnit.SECONDS)
         .build()
 
     /**
-     * The main client is used for metadata and initial streams. Do not use
-     * other clients for this because it can result in inconsistent metadata.
-     * For example other clients can have different normalization targets
-     * (loudnessDb). Creditos completos de el commit completo a metrolist.
-     *
-     * [com.metrolist.innertube.models.YouTubeClient.WEB_REMIX] should be
-     * preferred here because currently it is the only client which provides:
-     * - the correct metadata (like loudnessDb)
-     * - premium formats
+     * The main client is used for metadata and initial streams.
      */
     private val MAIN_CLIENT: YouTubeClient = WEB_REMIX
 
     /**
      * Clients used for fallback streams in case the streams of the main client
-     * do not work.
+     * do not work. Order prioritizes clients that return direct playable URLs
+     * without requiring JS signature deciphering or poTokens.
      */
     private val STREAM_FALLBACK_CLIENTS: Array<YouTubeClient> = arrayOf(
         ANDROID_VR_NO_AUTH,
-        TVHTML5_SIMPLY_EMBEDDED_PLAYER,
+        ANDROID_VR_1_43_32,
         IOS,
+        TVHTML5_SIMPLY_EMBEDDED_PLAYER,
+        WEB_EMBEDDED,
         WEB,
         WEB_CREATOR,
-        MOBILE
+        MOBILE,
     )
 
     data class PlaybackData(
@@ -60,7 +60,7 @@ object YTPlayerUtils {
 
     /**
      * Custom player response intended to use for playback. Metadata like
-     * audioConfig and videoDetails are from [MAIN_CLIENT]. Format & stream can
+     * audioConfig and videoDetails prefer [MAIN_CLIENT]. Format & stream can
      * be from [MAIN_CLIENT] or [STREAM_FALLBACK_CLIENTS].
      */
     suspend fun playerResponseForPlayback(
@@ -71,165 +71,111 @@ object YTPlayerUtils {
     ): Result<PlaybackData> = runCatching {
         Timber.tag(logTag)
             .d("Fetching player response for videoId: $videoId, playlistId: $playlistId")
-        /**
-         * This is required for some clients to get working streams however it
-         * should not be forced for the [MAIN_CLIENT] because the response of the
-         * [MAIN_CLIENT] is required even if the streams won't work from this
-         * client. This is why it is allowed to be null.
-         */
         val signatureTimestamp = getSignatureTimestampOrNull(videoId)
         Timber.tag(logTag).d("Signature timestamp: $signatureTimestamp")
 
         val isLoggedIn = YouTube.cookie != null
-        val sessionId =
-            if (isLoggedIn) {
-                // signed in sessions use dataSyncId as identifier
-                YouTube.dataSyncId
-            } else {
-                // signed out sessions use visitorData as identifier
-                YouTube.visitorData
-            }
         Timber.tag(logTag)
             .d("Session authentication status: ${if (isLoggedIn) "Logged in" else "Not logged in"}")
 
         Timber.tag(logTag)
             .d("Attempting to get player response using MAIN_CLIENT: ${MAIN_CLIENT.clientName}")
-        val mainPlayerResponse =
-            YouTube.player(videoId, playlistId, MAIN_CLIENT, signatureTimestamp).getOrThrow()
-        val audioConfig = mainPlayerResponse.playerConfig?.audioConfig
-        val videoDetails = mainPlayerResponse.videoDetails
-        var format: PlayerResponse.StreamingData.Format? = null
-        var streamUrl: String? = null
-        var streamExpiresInSeconds: Int? = null
-        var streamPlayerResponse: PlayerResponse? = null
+        val mainResult = YouTube.player(videoId, playlistId, MAIN_CLIENT, signatureTimestamp)
+        val mainPlayerResponse = mainResult.getOrNull()
+        var audioConfig = mainPlayerResponse?.playerConfig?.audioConfig
+        var videoDetails = mainPlayerResponse?.videoDetails
+        var lastErrorReason: String? = mainPlayerResponse?.playabilityStatus?.reason
+        var lastFailure: Throwable? = mainResult.exceptionOrNull()
+        var bestFallbackData: PlaybackData? = null
 
         for (clientIndex in (-1 until STREAM_FALLBACK_CLIENTS.size)) {
-            // reset for each client
-            format = null
-            streamUrl = null
-            streamExpiresInSeconds = null
+            val client = if (clientIndex == -1) MAIN_CLIENT else STREAM_FALLBACK_CLIENTS[clientIndex]
 
-            // decide which client to use for streams and load its player response
-            val client: YouTubeClient
-            if (clientIndex == -1) {
-                // try with streams from main client first
-                client = MAIN_CLIENT
-                streamPlayerResponse = mainPlayerResponse
-                Timber.tag(logTag).d("Trying stream from MAIN_CLIENT: ${client.clientName}")
+            if (clientIndex != -1 && client.loginRequired && !isLoggedIn) {
+                Timber.tag(logTag)
+                    .d("Skipping client ${client.clientName} - requires login")
+                continue
+            }
+
+            val streamPlayerResponse = if (clientIndex == -1) {
+                mainPlayerResponse
             } else {
-                // after main client use fallback clients
-                client = STREAM_FALLBACK_CLIENTS[clientIndex]
                 Timber.tag(logTag)
                     .d("Trying fallback client ${clientIndex + 1}/${STREAM_FALLBACK_CLIENTS.size}: ${client.clientName}")
-
-                if (client.loginRequired && !isLoggedIn && YouTube.cookie == null) {
-                    // skip client if it requires login but user is not logged in
-                    Timber.tag(logTag)
-                        .d("Skipping client ${client.clientName} - requires login but user is not logged in")
-                    continue
-                }
-
-                Timber.tag(logTag)
-                    .d("Fetching player response for fallback client: ${client.clientName}")
-                streamPlayerResponse =
-                    YouTube.player(videoId, playlistId, client, signatureTimestamp).getOrNull()
+                YouTube.player(videoId, playlistId, client, signatureTimestamp)
+                    .onFailure { err ->
+                        Timber.tag(logTag).w(err, "Client ${client.clientName} request failed")
+                        lastFailure = err
+                    }
+                    .getOrNull()
             }
 
-            // process current client response
-            if (streamPlayerResponse?.playabilityStatus?.status == "OK") {
-                Timber.tag(logTag)
-                    .d("Player response status OK for client: ${if (clientIndex == -1) MAIN_CLIENT.clientName else STREAM_FALLBACK_CLIENTS[clientIndex].clientName}")
+            if (streamPlayerResponse == null) continue
 
-                format =
-                    findFormat(
-                        streamPlayerResponse,
-                        audioQuality,
-                        connectivityManager,
-                    )
+            if (audioConfig == null) audioConfig = streamPlayerResponse.playerConfig?.audioConfig
+            if (videoDetails == null) videoDetails = streamPlayerResponse.videoDetails
 
+            val status = streamPlayerResponse.playabilityStatus?.status
+            if (status == "OK") {
+                Timber.tag(logTag).d("Player response status OK for client: ${client.clientName}")
+
+                val format = findFormat(streamPlayerResponse, audioQuality, connectivityManager)
                 if (format == null) {
-                    Timber.tag(logTag)
-                        .d("No suitable format found for client: ${if (clientIndex == -1) MAIN_CLIENT.clientName else STREAM_FALLBACK_CLIENTS[clientIndex].clientName}")
+                    Timber.tag(logTag).d("No suitable format found for client: ${client.clientName}")
                     continue
                 }
 
-                Timber.tag(logTag).d("Format found: ${format.mimeType}, bitrate: ${format.bitrate}")
-
-                streamUrl = findUrlOrNull(format, videoId)
-                if (streamUrl == null) {
-                    Timber.tag(logTag).d("Stream URL not found for format")
+                val streamUrl = findUrlOrNull(format, videoId) ?: format.url
+                if (streamUrl.isNullOrBlank()) {
+                    Timber.tag(logTag).d("Stream URL not found for format on client: ${client.clientName}")
                     continue
                 }
 
-                streamExpiresInSeconds = streamPlayerResponse.streamingData?.expiresInSeconds
-                if (streamExpiresInSeconds == null) {
-                    Timber.tag(logTag).d("Stream expiration time not found")
-                    continue
+                val expiresIn = streamPlayerResponse.streamingData?.expiresInSeconds ?: 21540
+                val candidate = PlaybackData(
+                    audioConfig = audioConfig,
+                    videoDetails = videoDetails,
+                    format = format,
+                    streamUrl = streamUrl,
+                    streamExpiresInSeconds = expiresIn,
+                )
+
+                if (bestFallbackData == null) {
+                    bestFallbackData = candidate
                 }
 
-                Timber.tag(logTag).d("Stream expires in: $streamExpiresInSeconds seconds")
-
-                if (clientIndex == STREAM_FALLBACK_CLIENTS.size - 1) {
-                    /** skip [validateStatus] for last client */
-                    Timber.tag(logTag)
-                        .d("Using last fallback client without validation: ${STREAM_FALLBACK_CLIENTS[clientIndex].clientName}")
-                    break
-                }
-
-                if (validateStatus(streamUrl)) {
-                    // working stream found
-                    Timber.tag(logTag)
-                        .d("Stream validated successfully with client: ${if (clientIndex == -1) MAIN_CLIENT.clientName else STREAM_FALLBACK_CLIENTS[clientIndex].clientName}")
-                    break
+                if (clientIndex == STREAM_FALLBACK_CLIENTS.size - 1 || validateStatus(streamUrl, client.userAgent)) {
+                    Timber.tag(logTag).d("Using stream from client: ${client.clientName}")
+                    return@runCatching candidate
                 } else {
-                    Timber.tag(logTag)
-                        .d("Stream validation failed for client: ${if (clientIndex == -1) MAIN_CLIENT.clientName else STREAM_FALLBACK_CLIENTS[clientIndex].clientName}")
+                    Timber.tag(logTag).d("Stream validation failed for client: ${client.clientName}")
                 }
             } else {
+                val reason = streamPlayerResponse.playabilityStatus?.reason
+                if (!reason.isNullOrBlank()) {
+                    lastErrorReason = reason
+                }
                 Timber.tag(logTag)
-                    .d("Player response status not OK: ${streamPlayerResponse?.playabilityStatus?.status}, reason: ${streamPlayerResponse?.playabilityStatus?.reason}")
+                    .d("Player response status not OK on ${client.clientName}: $status, reason: $reason")
             }
         }
 
-        if (streamPlayerResponse == null) {
-            Timber.tag(logTag).e("Bad stream player response - all clients failed")
-            throw Exception("Bad stream player response")
+        if (bestFallbackData != null) {
+            Timber.tag(logTag).w("Returning unvalidated fallback stream candidate")
+            return@runCatching bestFallbackData
         }
 
-        if (streamPlayerResponse.playabilityStatus.status != "OK") {
-            val errorReason = streamPlayerResponse.playabilityStatus.reason
-            Timber.tag(logTag).e("Playability status not OK: $errorReason")
+        if (!lastErrorReason.isNullOrBlank()) {
+            Timber.tag(logTag).e("Playability status not OK: $lastErrorReason")
             throw PlaybackException(
-                errorReason,
-                null,
-                PlaybackException.ERROR_CODE_REMOTE_ERROR
+                lastErrorReason,
+                lastFailure,
+                PlaybackException.ERROR_CODE_REMOTE_ERROR,
             )
         }
 
-        if (streamExpiresInSeconds == null) {
-            Timber.tag(logTag).e("Missing stream expire time")
-            throw Exception("Missing stream expire time")
-        }
-
-        if (format == null) {
-            Timber.tag(logTag).e("Could not find format")
-            throw Exception("Could not find format")
-        }
-
-        if (streamUrl == null) {
-            Timber.tag(logTag).e("Could not find stream url")
-            throw Exception("Could not find stream url")
-        }
-
-        Timber.tag(logTag)
-            .d("Successfully obtained playback data with format: ${format.mimeType}, bitrate: ${format.bitrate}")
-        PlaybackData(
-            audioConfig,
-            videoDetails,
-            format,
-            streamUrl,
-            streamExpiresInSeconds,
-        )
+        Timber.tag(logTag).e(lastFailure, "All playback clients failed")
+        throw lastFailure ?: Exception("Unable to load audio stream")
     }
 
     /**
@@ -255,15 +201,21 @@ object YTPlayerUtils {
         Timber.tag(logTag)
             .d("Finding format with audioQuality: $audioQuality, network metered: ${connectivityManager.isActiveNetworkMetered}")
 
-        val format = playerResponse.streamingData?.adaptiveFormats
-            ?.filter { it.isAudio }
-            ?.maxByOrNull {
-                it.bitrate * when (audioQuality) {
-                    AudioQuality.AUTO -> if (connectivityManager.isActiveNetworkMetered) -1 else 1
-                    AudioQuality.HIGH -> 1
-                    AudioQuality.LOW -> -1
-                } + (if (it.mimeType.startsWith("audio/webm")) 10240 else 0) // prefer opus stream
-            }
+        val score: (PlayerResponse.StreamingData.Format) -> Int = { fmt ->
+            fmt.bitrate * when (audioQuality) {
+                AudioQuality.AUTO -> if (connectivityManager.isActiveNetworkMetered) -1 else 1
+                AudioQuality.HIGH -> 1
+                AudioQuality.LOW -> -1
+            } + (if (fmt.mimeType.startsWith("audio/webm")) 10240 else 0)
+        }
+
+        val streamingData = playerResponse.streamingData
+        val format = streamingData?.adaptiveFormats
+            ?.filter { it.isAudio && (it.url != null || it.signatureCipher != null) }
+            ?.maxByOrNull(score)
+            ?: streamingData?.formats
+                ?.filter { (it.url != null || it.signatureCipher != null) && it.mimeType.startsWith("audio/") }
+                ?.maxByOrNull(score)
 
         if (format != null) {
             Timber.tag(logTag).d("Selected format: ${format.mimeType}, bitrate: ${format.bitrate}")
@@ -275,21 +227,46 @@ object YTPlayerUtils {
     }
 
     /**
-     * Checks if the stream url returns a successful status. If this returns
-     * true the url is likely to work. If this returns false the url might
-     * cause an error during playback.
+     * Checks if the stream url returns a successful status.
      */
-    private fun validateStatus(url: String): Boolean {
+    private fun validateStatus(url: String, userAgent: String? = null): Boolean {
         Timber.tag(logTag).d("Validating stream URL status")
         try {
-            val requestBuilder = okhttp3.Request.Builder()
+            val headRequest = okhttp3.Request.Builder()
                 .head()
                 .url(url)
-            val response = httpClient.newCall(requestBuilder.build()).execute()
-            val isSuccessful = response.isSuccessful
-            Timber.tag(logTag)
-                .d("Stream URL validation result: ${if (isSuccessful) "Success" else "Failed"} (${response.code})")
-            return isSuccessful
+                .apply {
+                    if (!userAgent.isNullOrBlank()) {
+                        header("User-Agent", userAgent)
+                    }
+                }
+                .build()
+            val headCode = httpClient.newCall(headRequest).execute().use { response ->
+                if (response.isSuccessful) {
+                    Timber.tag(logTag).d("Stream URL HEAD validation succeeded (${response.code})")
+                    return true
+                }
+                response.code
+            }
+
+            if (headCode == 403 || headCode == 405 || headCode == 400) {
+                val rangeRequest = okhttp3.Request.Builder()
+                    .get()
+                    .url(url)
+                    .header("Range", "bytes=0-0")
+                    .apply {
+                        if (!userAgent.isNullOrBlank()) {
+                            header("User-Agent", userAgent)
+                        }
+                    }
+                    .build()
+                httpClient.newCall(rangeRequest).execute().use { response ->
+                    val ok = response.isSuccessful || response.code == 206
+                    Timber.tag(logTag).d("Stream URL Range validation: $ok (${response.code})")
+                    return ok
+                }
+            }
+            Timber.tag(logTag).d("Stream URL validation failed ($headCode)")
         } catch (e: Exception) {
             Timber.tag(logTag).e(e, "Stream URL validation failed with exception")
             reportException(e)

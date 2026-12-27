@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.RadioButton
@@ -24,6 +25,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -57,7 +59,6 @@ fun PreferenceEntry(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
             .clickable(
                 enabled = isEnabled && onClick != null,
                 onClick = onClick ?: {},
@@ -66,18 +67,22 @@ fun PreferenceEntry(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Icon with expressive tonal background
+        // Icon with expressive tonal background matching SettingsCategory
         if (icon != null) {
             Box(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(14.dp))
                     .background(
-                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                icon()
+                CompositionLocalProvider(
+                    LocalContentColor provides MaterialTheme.colorScheme.onSecondaryContainer,
+                ) {
+                    icon()
+                }
             }
 
             Spacer(Modifier.width(16.dp))
@@ -162,6 +167,13 @@ fun <T> ListPreference(
         title = title,
         description = valueText(selectedValue),
         icon = icon,
+        trailingContent = {
+            Icon(
+                painter = painterResource(R.drawable.chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
         onClick = { showDialog = true },
         isEnabled = isEnabled,
     )
@@ -260,6 +272,13 @@ fun EditTextPreference(
         title = title,
         description = value,
         icon = icon,
+        trailingContent = {
+            Icon(
+                painter = painterResource(R.drawable.chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
         onClick = { showDialog = true },
         isEnabled = isEnabled,
     )
@@ -339,6 +358,13 @@ fun SliderPreference(
         title = title,
         description = value.roundToInt().toString(),
         icon = icon,
+        trailingContent = {
+            Icon(
+                painter = painterResource(R.drawable.chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
         onClick = { showDialog = true },
         isEnabled = isEnabled,
     )

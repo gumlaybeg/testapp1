@@ -273,6 +273,13 @@ fun SmallButtonShapeSelectorButton(
                 contentDescription = null
             )
         },
+        trailingContent = {
+            Icon(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
         onClick = { showBottomSheet = true },
         modifier = modifier
     )

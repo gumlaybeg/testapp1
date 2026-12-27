@@ -1,7 +1,6 @@
 package com.gumlaybeg.op.ui.screens.settings
 
 import android.os.Build
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -10,7 +9,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -18,14 +21,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,9 +44,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.gumlaybeg.op.LocalPlayerAwareWindowInsets
@@ -74,7 +82,7 @@ import com.gumlaybeg.op.ui.component.IconButton
 import com.gumlaybeg.op.ui.component.ListPreference
 import com.gumlaybeg.op.ui.component.PlayerSliderTrack
 import com.gumlaybeg.op.ui.component.PreferenceEntry
-import com.gumlaybeg.op.ui.component.PreferenceGroupTitle
+import com.gumlaybeg.op.ui.component.SettingsSection
 import com.gumlaybeg.op.ui.component.SmallButtonShapeSelectorButton
 import com.gumlaybeg.op.ui.component.SwitchPreference
 import com.gumlaybeg.op.ui.component.ThumbnailCornerRadiusSelectorButton
@@ -84,7 +92,7 @@ import com.gumlaybeg.op.utils.rememberPreference
 import me.saket.squiggles.SquigglySlider
 import timber.log.Timber
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppearanceSettings(
     navController: NavController,
@@ -99,12 +107,10 @@ fun AppearanceSettings(
             PlayerTextAlignmentKey,
             defaultValue = PlayerTextAlignment.CENTER,
         )
-
     val (darkMode, onDarkModeChange) = rememberEnumPreference(
         DarkModeKey,
         defaultValue = DarkMode.AUTO
     )
-
     val (playerButtonsStyle, onPlayerButtonsStyleChange) = rememberEnumPreference(
         PlayerButtonsStyleKey,
         defaultValue = PlayerButtonsStyle.DEFAULT
@@ -136,33 +142,33 @@ fun AppearanceSettings(
         GridItemsSizeKey,
         defaultValue = GridItemSize.BIG
     )
-
-
     val (rotateBackground, onRotateBackgroundChange) = rememberPreference(
         key = RotateBackgroundKey,
         defaultValue = false
     )
-
     val smallButtonsShapeState = rememberPreference(
         key = SmallButtonsShapeKey,
         defaultValue = DefaultSmallButtonsShape
     )
-
-
-
-
-    val availableBackgroundStyles = PlayerBackgroundStyle.entries.filter {
-        it != PlayerBackgroundStyle.BLUR || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val availableBackgroundStyles = remember {
+        PlayerBackgroundStyle.entries.filter {
+            it != PlayerBackgroundStyle.BLUR || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        }
+    }
+    val safeSelectedBackground = if (playerBackground == PlayerBackgroundStyle.BLUR &&
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+    ) {
+        PlayerBackgroundStyle.DEFAULT
+    } else {
+        playerBackground
     }
     val (slimNav, onSlimNavChange) = rememberPreference(SlimNavBarKey, defaultValue = false)
 
     val isSystemInDarkTheme = isSystemInDarkTheme()
-    val useDarkTheme =
-        remember(darkMode, isSystemInDarkTheme) {
-            if (darkMode == DarkMode.AUTO) isSystemInDarkTheme else darkMode == DarkMode.ON
-        }
+    val useDarkTheme = remember(darkMode, isSystemInDarkTheme) {
+        if (darkMode == DarkMode.AUTO) isSystemInDarkTheme else darkMode == DarkMode.ON
+    }
 
-    // Desactivar automáticamente pureBlack cuando se cambia a modo claro
     LaunchedEffect(useDarkTheme) {
         if (!useDarkTheme && pureBlack) {
             onPureBlackChange(false)
@@ -212,15 +218,11 @@ fun AppearanceSettings(
                         }
                         .padding(16.dp)
                 ) {
-                    var sliderValue by remember {
-                        mutableFloatStateOf(0.5f)
-                    }
+                    var sliderValue by remember { mutableFloatStateOf(0.5f) }
                     Slider(
                         value = sliderValue,
                         valueRange = 0f..1f,
-                        onValueChange = {
-                            sliderValue = it
-                        },
+                        onValueChange = { sliderValue = it },
                         modifier = Modifier.weight(1f)
                     )
                     Text(
@@ -246,15 +248,11 @@ fun AppearanceSettings(
                         }
                         .padding(16.dp)
                 ) {
-                    var sliderValue by remember {
-                        mutableFloatStateOf(0.5f)
-                    }
+                    var sliderValue by remember { mutableFloatStateOf(0.5f) }
                     SquigglySlider(
                         value = sliderValue,
                         valueRange = 0f..1f,
-                        onValueChange = {
-                            sliderValue = it
-                        },
+                        onValueChange = { sliderValue = it },
                         modifier = Modifier.weight(1f)
                     )
                     Text(
@@ -288,9 +286,7 @@ fun AppearanceSettings(
                     }
                     Slider(
                         state = sliderState,
-                        onValueChange = {
-                            sliderState.value = it
-                        },
+                        onValueChange = { sliderState.value = it },
                         thumb = { Spacer(modifier = Modifier.size(0.dp)) },
                         track = { state ->
                             PlayerSliderTrack(
@@ -301,12 +297,9 @@ fun AppearanceSettings(
                         modifier = Modifier
                             .weight(1f)
                             .pointerInput(Unit) {
-                                detectTapGestures(
-                                    onPress = {}
-                                )
+                                detectTapGestures(onPress = {})
                             }
                     )
-
                     Text(
                         text = stringResource(R.string.slim),
                         style = MaterialTheme.typography.labelLarge
@@ -316,266 +309,299 @@ fun AppearanceSettings(
         }
     }
 
-    Column(
-        Modifier
-            .windowInsetsPadding(LocalPlayerAwareWindowInsets.current)
-            .verticalScroll(rememberScrollState()),
-    ) {
-        PreferenceGroupTitle(
-            title = stringResource(R.string.theme),
-        )
-
-        SwitchPreference(
-            title = { Text(stringResource(R.string.enable_dynamic_theme)) },
-            icon = { Icon(painterResource(R.drawable.palette), null) },
-            checked = dynamicTheme,
-            onCheckedChange = onDynamicThemeChange,
-        )
-
-        EnumListPreference(
-            title = { Text(stringResource(R.string.dark_theme)) },
-            icon = { Icon(painterResource(R.drawable.dark_mode), null) },
-            selectedValue = darkMode,
-            onValueSelected = onDarkModeChange,
-            valueText = {
-                when (it) {
-                    DarkMode.ON -> stringResource(R.string.dark_theme_on)
-                    DarkMode.OFF -> stringResource(R.string.dark_theme_off)
-                    DarkMode.AUTO -> stringResource(R.string.dark_theme_follow_system)
-                }
-            },
-        )
-
-        AnimatedVisibility(useDarkTheme) {
-            SwitchPreference(
-                title = { Text(stringResource(R.string.pure_black)) },
-                icon = { Icon(painterResource(R.drawable.contrast), null) },
-                checked = pureBlack && useDarkTheme,
-                onCheckedChange = { newValue ->
-                    if (useDarkTheme) {
-                        onPureBlackChange(newValue)
+    Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(R.string.appearance),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                navigationIcon = {
+                    IconButton(
+                        onClick = navController::navigateUp,
+                        onLongClick = navController::backToMain,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.arrow_back),
+                            contentDescription = null,
+                        )
                     }
                 },
-                isEnabled = useDarkTheme
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
             )
-        }
-
-        PreferenceGroupTitle(
-            title = stringResource(R.string.player),
-        )
-
-        // Determinar las opciones disponibles según la versión de Android
-        val availableBackgroundStyles = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            enumValues<PlayerBackgroundStyle>().toList()
-        } else {
-            enumValues<PlayerBackgroundStyle>().filter {
-                it != PlayerBackgroundStyle.BLUR
-            }
-        }
-
-        // También asegurarnos de que el valor seleccionado sea compatible
-        val safeSelectedValue = if (playerBackground == PlayerBackgroundStyle.BLUR &&
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-        ) {
-            PlayerBackgroundStyle.DEFAULT // O cualquier otro valor por defecto
-        } else {
-            playerBackground
-        }
-
-        // Usar el componente actualizado
-        EnumListPreference(
-            title = { Text(stringResource(R.string.player_background_style)) },
-            icon = { Icon(painterResource(R.drawable.gradient), null) },
-            selectedValue = safeSelectedValue,
-            onValueSelected = onPlayerBackgroundChange,
-            valueText = {
-                when (it) {
-                    PlayerBackgroundStyle.DEFAULT -> stringResource(R.string.follow_theme)
-                    PlayerBackgroundStyle.GRADIENT -> stringResource(R.string.gradient)
-                    PlayerBackgroundStyle.BLUR -> stringResource(R.string.player_background_blur)
-                }
-            },
-            values = availableBackgroundStyles
-        )
-
-        ThumbnailCornerRadiusSelectorButton(
-            modifier = Modifier.padding(16.dp),
-            onRadiusSelected = { selectedRadius ->
-                // Aquí puedes manejar el valor del radio seleccionado
-                Timber.tag("Thumbnail").d("Radio seleccionado: $selectedRadius")
-            }
-        )
-
-        SmallButtonShapeSelectorButton(
-            currentShapeName = smallButtonsShapeState.value,
-            onShapeSelected = { newShape ->
-                smallButtonsShapeState.value = newShape // Esto guarda automáticamente en DataStore
-            }
-        )
-
-        EnumListPreference(
-            title = { Text(stringResource(R.string.player_buttons_style)) },
-            icon = { Icon(painterResource(R.drawable.palette), null) },
-            selectedValue = playerButtonsStyle,
-            onValueSelected = onPlayerButtonsStyleChange,
-            valueText = {
-                when (it) {
-                    PlayerButtonsStyle.DEFAULT -> stringResource(R.string.default_style)
-                    PlayerButtonsStyle.SECONDARY -> stringResource(R.string.secondary_color_style)
-                }
-            },
-        )
-
-        PreferenceEntry(
-            title = { Text(stringResource(R.string.player_slider_style)) },
-            description =
-                when (sliderStyle) {
-                    SliderStyle.DEFAULT -> stringResource(R.string.default_)
-                    SliderStyle.SQUIGGLY -> stringResource(R.string.squiggly)
-                    SliderStyle.SLIM -> stringResource(R.string.slim)
-                },
-            icon = { Icon(painterResource(R.drawable.sliders), null) },
-            onClick = {
-                showSliderOptionDialog = true
-            },
-        )
-
-        SwitchPreference(
-            title = { Text(stringResource(R.string.enable_swipe_thumbnail)) },
-            icon = { Icon(painterResource(R.drawable.swipe), null) },
-            checked = swipeThumbnail,
-            onCheckedChange = onSwipeThumbnailChange,
-        )
-
-        SwitchPreference(
-            title = { Text(stringResource(R.string.Rotatelyricsbackground)) },
-            description = null,
-            icon = { Icon(painterResource(R.drawable.album), null) },
-            checked = rotateBackground,
-            onCheckedChange = onRotateBackgroundChange
-        )
-
-        EnumListPreference(
-            title = { Text(stringResource(R.string.player_text_alignment)) },
-            icon = {
-                Icon(
-                    painter =
-                        painterResource(
-                            when (playerTextAlignment) {
-                                PlayerTextAlignment.CENTER -> R.drawable.format_align_center
-                                PlayerTextAlignment.SIDED -> R.drawable.format_align_left
-                            },
-                        ),
-                    contentDescription = null,
-                )
-            },
-            selectedValue = playerTextAlignment,
-            onValueSelected = onPlayerTextAlignmentChange,
-            valueText = {
-                when (it) {
-                    PlayerTextAlignment.SIDED -> stringResource(R.string.sided)
-                    PlayerTextAlignment.CENTER -> stringResource(R.string.center)
-                }
-            },
-        )
-
-        EnumListPreference(
-            title = { Text(stringResource(R.string.lyrics_text_position)) },
-            icon = { Icon(painterResource(R.drawable.lyrics), null) },
-            selectedValue = lyricsPosition,
-            onValueSelected = onLyricsPositionChange,
-            valueText = {
-                when (it) {
-                    LyricsPosition.LEFT -> stringResource(R.string.left)
-                    LyricsPosition.CENTER -> stringResource(R.string.center)
-                    LyricsPosition.RIGHT -> stringResource(R.string.right)
-                }
-            },
-        )
-
-        SwitchPreference(
-            title = { Text(stringResource(R.string.lyrics_click_change)) },
-            icon = { Icon(painterResource(R.drawable.lyrics), null) },
-            checked = lyricsClick,
-            onCheckedChange = onLyricsClickChange,
-        )
-
-        PreferenceGroupTitle(
-            title = stringResource(R.string.misc),
-        )
-
-        EnumListPreference(
-            title = { Text(stringResource(R.string.default_open_tab)) },
-            icon = { Icon(painterResource(R.drawable.nav_bar), null) },
-            selectedValue = defaultOpenTab,
-            onValueSelected = onDefaultOpenTabChange,
-            valueText = {
-                when (it) {
-                    NavigationTab.HOME -> stringResource(R.string.home)
-                    NavigationTab.EXPLORE -> stringResource(R.string.explore)
-                    NavigationTab.LIBRARY -> stringResource(R.string.filter_library)
-                }
-            },
-        )
-
-        ListPreference(
-            title = { Text(stringResource(R.string.default_lib_chips)) },
-            icon = { Icon(painterResource(R.drawable.tab), null) },
-            selectedValue = defaultChip,
-            values = listOf(
-                LibraryFilter.LIBRARY, LibraryFilter.PLAYLISTS, LibraryFilter.SONGS,
-                LibraryFilter.ALBUMS, LibraryFilter.ARTISTS
-            ),
-            valueText = {
-                when (it) {
-                    LibraryFilter.SONGS -> stringResource(R.string.songs)
-                    LibraryFilter.ARTISTS -> stringResource(R.string.artists)
-                    LibraryFilter.ALBUMS -> stringResource(R.string.albums)
-                    LibraryFilter.PLAYLISTS -> stringResource(R.string.playlists)
-                    LibraryFilter.LIBRARY -> stringResource(R.string.filter_library)
-                }
-            },
-            onValueSelected = onDefaultChipChange,
-        )
-
-        SwitchPreference(
-            title = { Text(stringResource(R.string.slim_navbar)) },
-            icon = { Icon(painterResource(R.drawable.nav_bar), null) },
-            checked = slimNav,
-            onCheckedChange = onSlimNavChange
-        )
-
-        EnumListPreference(
-            title = { Text(stringResource(R.string.grid_cell_size)) },
-            icon = { Icon(painterResource(R.drawable.grid_view), null) },
-            selectedValue = gridItemSize,
-            onValueSelected = onGridItemSizeChange,
-            valueText = {
-                when (it) {
-                    GridItemSize.SMALL -> stringResource(R.string.small)
-                    GridItemSize.BIG -> stringResource(R.string.big)
-                }
-            },
-        )
-
-        // Nuevo selector de avatar
-        AvatarSelector(modifier = Modifier.padding(vertical = 8.dp))
-    }
-
-    TopAppBar(
-        title = { Text(stringResource(R.string.appearance)) },
-        navigationIcon = {
-            IconButton(
-                onClick = navController::navigateUp,
-                onLongClick = navController::backToMain,
-            ) {
-                Icon(
-                    painterResource(R.drawable.arrow_back),
-                    contentDescription = null,
-                )
-            }
         },
-    )
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .windowInsetsPadding(
+                    LocalPlayerAwareWindowInsets.current.only(
+                        WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
+                    )
+                )
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Spacer(Modifier.height(4.dp))
+
+            SettingsSection(
+                title = stringResource(R.string.theme),
+                items = buildList {
+                    add {
+                        SwitchPreference(
+                            title = { Text(stringResource(R.string.enable_dynamic_theme)) },
+                            icon = { Icon(painterResource(R.drawable.palette), null) },
+                            checked = dynamicTheme,
+                            onCheckedChange = onDynamicThemeChange,
+                        )
+                    }
+                    add {
+                        EnumListPreference(
+                            title = { Text(stringResource(R.string.dark_theme)) },
+                            icon = { Icon(painterResource(R.drawable.dark_mode), null) },
+                            selectedValue = darkMode,
+                            onValueSelected = onDarkModeChange,
+                            valueText = {
+                                when (it) {
+                                    DarkMode.ON -> stringResource(R.string.dark_theme_on)
+                                    DarkMode.OFF -> stringResource(R.string.dark_theme_off)
+                                    DarkMode.AUTO -> stringResource(R.string.dark_theme_follow_system)
+                                }
+                            },
+                        )
+                    }
+                    if (useDarkTheme) {
+                        add {
+                            SwitchPreference(
+                                title = { Text(stringResource(R.string.pure_black)) },
+                                icon = { Icon(painterResource(R.drawable.contrast), null) },
+                                checked = pureBlack && useDarkTheme,
+                                onCheckedChange = { newValue ->
+                                    if (useDarkTheme) onPureBlackChange(newValue)
+                                },
+                                isEnabled = useDarkTheme,
+                            )
+                        }
+                    }
+                },
+            )
+
+            SettingsSection(
+                title = stringResource(R.string.player),
+                items = listOf(
+                    {
+                        EnumListPreference(
+                            title = { Text(stringResource(R.string.player_background_style)) },
+                            icon = { Icon(painterResource(R.drawable.gradient), null) },
+                            selectedValue = safeSelectedBackground,
+                            onValueSelected = onPlayerBackgroundChange,
+                            valueText = {
+                                when (it) {
+                                    PlayerBackgroundStyle.DEFAULT -> stringResource(R.string.follow_theme)
+                                    PlayerBackgroundStyle.GRADIENT -> stringResource(R.string.gradient)
+                                    PlayerBackgroundStyle.BLUR -> stringResource(R.string.player_background_blur)
+                                }
+                            },
+                            values = availableBackgroundStyles,
+                        )
+                    },
+                    {
+                        ThumbnailCornerRadiusSelectorButton(
+                            onRadiusSelected = { selectedRadius ->
+                                Timber.tag("Thumbnail").d("Selected radius: $selectedRadius")
+                            },
+                        )
+                    },
+                    {
+                        SmallButtonShapeSelectorButton(
+                            currentShapeName = smallButtonsShapeState.value,
+                            onShapeSelected = { newShape ->
+                                smallButtonsShapeState.value = newShape
+                            },
+                        )
+                    },
+                    {
+                        EnumListPreference(
+                            title = { Text(stringResource(R.string.player_buttons_style)) },
+                            icon = { Icon(painterResource(R.drawable.palette), null) },
+                            selectedValue = playerButtonsStyle,
+                            onValueSelected = onPlayerButtonsStyleChange,
+                            valueText = {
+                                when (it) {
+                                    PlayerButtonsStyle.DEFAULT -> stringResource(R.string.default_style)
+                                    PlayerButtonsStyle.SECONDARY -> stringResource(R.string.secondary_color_style)
+                                }
+                            },
+                        )
+                    },
+                    {
+                        PreferenceEntry(
+                            title = { Text(stringResource(R.string.player_slider_style)) },
+                            description = when (sliderStyle) {
+                                SliderStyle.DEFAULT -> stringResource(R.string.default_)
+                                SliderStyle.SQUIGGLY -> stringResource(R.string.squiggly)
+                                SliderStyle.SLIM -> stringResource(R.string.slim)
+                            },
+                            icon = { Icon(painterResource(R.drawable.sliders), null) },
+                            trailingContent = {
+                                Icon(
+                                    painter = painterResource(R.drawable.chevron_right),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                            onClick = { showSliderOptionDialog = true },
+                        )
+                    },
+                    {
+                        SwitchPreference(
+                            title = { Text(stringResource(R.string.enable_swipe_thumbnail)) },
+                            icon = { Icon(painterResource(R.drawable.swipe), null) },
+                            checked = swipeThumbnail,
+                            onCheckedChange = onSwipeThumbnailChange,
+                        )
+                    },
+                    {
+                        SwitchPreference(
+                            title = { Text(stringResource(R.string.Rotatelyricsbackground)) },
+                            description = null,
+                            icon = { Icon(painterResource(R.drawable.album), null) },
+                            checked = rotateBackground,
+                            onCheckedChange = onRotateBackgroundChange,
+                        )
+                    },
+                    {
+                        EnumListPreference(
+                            title = { Text(stringResource(R.string.player_text_alignment)) },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(
+                                        when (playerTextAlignment) {
+                                            PlayerTextAlignment.CENTER -> R.drawable.format_align_center
+                                            PlayerTextAlignment.SIDED -> R.drawable.format_align_left
+                                        },
+                                    ),
+                                    contentDescription = null,
+                                )
+                            },
+                            selectedValue = playerTextAlignment,
+                            onValueSelected = onPlayerTextAlignmentChange,
+                            valueText = {
+                                when (it) {
+                                    PlayerTextAlignment.SIDED -> stringResource(R.string.sided)
+                                    PlayerTextAlignment.CENTER -> stringResource(R.string.center)
+                                }
+                            },
+                        )
+                    },
+                    {
+                        EnumListPreference(
+                            title = { Text(stringResource(R.string.lyrics_text_position)) },
+                            icon = { Icon(painterResource(R.drawable.lyrics), null) },
+                            selectedValue = lyricsPosition,
+                            onValueSelected = onLyricsPositionChange,
+                            valueText = {
+                                when (it) {
+                                    LyricsPosition.LEFT -> stringResource(R.string.left)
+                                    LyricsPosition.CENTER -> stringResource(R.string.center)
+                                    LyricsPosition.RIGHT -> stringResource(R.string.right)
+                                }
+                            },
+                        )
+                    },
+                    {
+                        SwitchPreference(
+                            title = { Text(stringResource(R.string.lyrics_click_change)) },
+                            icon = { Icon(painterResource(R.drawable.lyrics), null) },
+                            checked = lyricsClick,
+                            onCheckedChange = onLyricsClickChange,
+                        )
+                    },
+                ),
+            )
+
+            SettingsSection(
+                title = stringResource(R.string.misc),
+                items = listOf(
+                    {
+                        EnumListPreference(
+                            title = { Text(stringResource(R.string.default_open_tab)) },
+                            icon = { Icon(painterResource(R.drawable.nav_bar), null) },
+                            selectedValue = defaultOpenTab,
+                            onValueSelected = onDefaultOpenTabChange,
+                            valueText = {
+                                when (it) {
+                                    NavigationTab.HOME -> stringResource(R.string.home)
+                                    NavigationTab.EXPLORE -> stringResource(R.string.explore)
+                                    NavigationTab.LIBRARY -> stringResource(R.string.filter_library)
+                                }
+                            },
+                        )
+                    },
+                    {
+                        ListPreference(
+                            title = { Text(stringResource(R.string.default_lib_chips)) },
+                            icon = { Icon(painterResource(R.drawable.tab), null) },
+                            selectedValue = defaultChip,
+                            values = listOf(
+                                LibraryFilter.LIBRARY,
+                                LibraryFilter.PLAYLISTS,
+                                LibraryFilter.SONGS,
+                                LibraryFilter.ALBUMS,
+                                LibraryFilter.ARTISTS,
+                            ),
+                            valueText = {
+                                when (it) {
+                                    LibraryFilter.SONGS -> stringResource(R.string.songs)
+                                    LibraryFilter.ARTISTS -> stringResource(R.string.artists)
+                                    LibraryFilter.ALBUMS -> stringResource(R.string.albums)
+                                    LibraryFilter.PLAYLISTS -> stringResource(R.string.playlists)
+                                    LibraryFilter.LIBRARY -> stringResource(R.string.filter_library)
+                                }
+                            },
+                            onValueSelected = onDefaultChipChange,
+                        )
+                    },
+                    {
+                        SwitchPreference(
+                            title = { Text(stringResource(R.string.slim_navbar)) },
+                            icon = { Icon(painterResource(R.drawable.nav_bar), null) },
+                            checked = slimNav,
+                            onCheckedChange = onSlimNavChange,
+                        )
+                    },
+                    {
+                        EnumListPreference(
+                            title = { Text(stringResource(R.string.grid_cell_size)) },
+                            icon = { Icon(painterResource(R.drawable.grid_view), null) },
+                            selectedValue = gridItemSize,
+                            onValueSelected = onGridItemSizeChange,
+                            valueText = {
+                                when (it) {
+                                    GridItemSize.SMALL -> stringResource(R.string.small)
+                                    GridItemSize.BIG -> stringResource(R.string.big)
+                                }
+                            },
+                        )
+                    },
+                    {
+                        AvatarSelector(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                    },
+                ),
+            )
+
+            Spacer(Modifier.height(16.dp))
+        }
+    }
 }
 
 enum class DarkMode {

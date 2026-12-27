@@ -13,8 +13,9 @@ data class YouTubeClient(
     val loginRequired: Boolean = false,
     val useSignatureTimestamp: Boolean = false,
     val isEmbedded: Boolean = false,
-    // val origin: String? = null,
-    // val referer: String? = null,
+    val apiUrl: String = API_URL_YOUTUBE_MUSIC,
+    val origin: String = ORIGIN_YOUTUBE_MUSIC,
+    val referer: String = REFERER_YOUTUBE_MUSIC,
 ) {
     fun toContext(locale: YouTubeLocale, visitorData: String?, dataSyncId: String?) = Context(
         client = Context.Client(
@@ -40,11 +41,31 @@ data class YouTubeClient(
         const val REFERER_YOUTUBE_MUSIC = "$ORIGIN_YOUTUBE_MUSIC/"
         const val API_URL_YOUTUBE_MUSIC = "$ORIGIN_YOUTUBE_MUSIC/youtubei/v1/"
 
+        const val ORIGIN_YOUTUBE = "https://www.youtube.com"
+        const val REFERER_YOUTUBE = "$ORIGIN_YOUTUBE/"
+        const val API_URL_YOUTUBE = "$ORIGIN_YOUTUBE/youtubei/v1/"
+
         val WEB = YouTubeClient(
             clientName = "WEB",
             clientVersion = "2.20250312.04.00",
             clientId = "1",
             userAgent = USER_AGENT_WEB,
+            useSignatureTimestamp = true,
+            apiUrl = API_URL_YOUTUBE,
+            origin = ORIGIN_YOUTUBE,
+            referer = REFERER_YOUTUBE,
+        )
+
+        val WEB_EMBEDDED = YouTubeClient(
+            clientName = "WEB_EMBEDDED_PLAYER",
+            clientVersion = "1.20250310.01.00",
+            clientId = "56",
+            userAgent = USER_AGENT_WEB,
+            useSignatureTimestamp = true,
+            isEmbedded = true,
+            apiUrl = API_URL_YOUTUBE,
+            origin = ORIGIN_YOUTUBE,
+            referer = REFERER_YOUTUBE,
         )
 
         val WEB_REMIX = YouTubeClient(
@@ -64,6 +85,9 @@ data class YouTubeClient(
             loginSupported = true,
             loginRequired = true,
             useSignatureTimestamp = true,
+            apiUrl = API_URL_YOUTUBE,
+            origin = ORIGIN_YOUTUBE,
+            referer = REFERER_YOUTUBE,
         )
 
         val TVHTML5_SIMPLY_EMBEDDED_PLAYER = YouTubeClient(
@@ -72,9 +96,12 @@ data class YouTubeClient(
             clientId = "85",
             userAgent = "Mozilla/5.0 (PlayStation; PlayStation 4/12.02) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.4 Safari/605.1.15",
             loginSupported = true,
-            loginRequired = true,
+            loginRequired = false,
             useSignatureTimestamp = true,
             isEmbedded = true,
+            apiUrl = API_URL_YOUTUBE,
+            origin = ORIGIN_YOUTUBE,
+            referer = REFERER_YOUTUBE,
         )
 
         val IOS = YouTubeClient(
@@ -83,15 +110,22 @@ data class YouTubeClient(
             clientId = "5",
             userAgent = "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)",
             osVersion = "18.3.2.22D82",
+            apiUrl = API_URL_YOUTUBE,
+            origin = ORIGIN_YOUTUBE,
+            referer = REFERER_YOUTUBE,
         )
 
         val MOBILE = YouTubeClient(
             clientName = "ANDROID",
-            clientVersion = "18.13.37",
+            clientVersion = "20.10.38",
             clientId = "3",
-            userAgent = "com.google.android.youtube/18.13.37 (Linux; U; Android 13; Pixel 6)",
-            loginSupported = true,
-            useSignatureTimestamp = true
+            userAgent = "com.google.android.youtube/20.10.38 (Linux; U; Android 14; en_US; Pixel 8)",
+            osVersion = "14",
+            loginSupported = false,
+            useSignatureTimestamp = false,
+            apiUrl = API_URL_YOUTUBE,
+            origin = ORIGIN_YOUTUBE,
+            referer = REFERER_YOUTUBE,
         )
 
         val ANDROID_VR_NO_AUTH = YouTubeClient(
@@ -99,8 +133,25 @@ data class YouTubeClient(
             clientVersion = "1.61.48",
             clientId = "28",
             userAgent = "com.google.android.apps.youtube.vr.oculus/1.61.48 (Linux; U; Android 12; en_US; Oculus Quest 3; Build/SQ3A.220605.009.A1; Cronet/132.0.6808.3)",
+            osVersion = "12L",
             loginSupported = false,
-            useSignatureTimestamp = false
+            useSignatureTimestamp = false,
+            apiUrl = API_URL_YOUTUBE,
+            origin = ORIGIN_YOUTUBE,
+            referer = REFERER_YOUTUBE,
+        )
+
+        val ANDROID_VR_1_43_32 = YouTubeClient(
+            clientName = "ANDROID_VR",
+            clientVersion = "1.43.32",
+            clientId = "28",
+            userAgent = "com.google.android.apps.youtube.vr.oculus/1.43.32 (Linux; U; Android 12; en_US; Quest 3; Build/SQ3A.220605.009.A1)",
+            osVersion = "12",
+            loginSupported = false,
+            useSignatureTimestamp = false,
+            apiUrl = API_URL_YOUTUBE,
+            origin = ORIGIN_YOUTUBE,
+            referer = REFERER_YOUTUBE,
         )
     }
 }

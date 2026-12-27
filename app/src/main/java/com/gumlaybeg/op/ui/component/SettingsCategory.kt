@@ -181,3 +181,60 @@ data class SettingsCategoryItem(
     val isHighlighted: Boolean = false,
     val onClick: (() -> Unit)? = null
 )
+
+/**
+ * Segmented MD3E card group for arbitrary preference composables (SwitchPreference,
+ * ListPreference, EditTextPreference, custom selectors, etc.) so every Settings
+ * sub-screen matches SettingsScreen identically.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun SettingsSection(
+    title: String? = null,
+    items: List<@Composable () -> Unit>,
+) {
+    val visibleItems = items
+    if (visibleItems.isEmpty()) return
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
+    ) {
+        title?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 8.dp, bottom = 8.dp, top = 12.dp)
+            )
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            visibleItems.forEachIndexed { index, itemContent ->
+                val isFirst = index == 0
+                val isLast = index == visibleItems.size - 1
+                val topRadius = if (isFirst) 24.dp else 6.dp
+                val bottomRadius = if (isLast) 24.dp else 6.dp
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(
+                        topStart = topRadius,
+                        topEnd = topRadius,
+                        bottomStart = bottomRadius,
+                        bottomEnd = bottomRadius,
+                    ),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    tonalElevation = 0.dp,
+                ) {
+                    itemContent()
+                }
+            }
+        }
+    }
+}

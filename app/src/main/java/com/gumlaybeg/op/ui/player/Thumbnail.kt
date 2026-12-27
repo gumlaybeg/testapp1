@@ -67,16 +67,16 @@ fun Thumbnail(
 
     Box(modifier = modifier) {
         AnimatedVisibility(
-            visible = !showLyrics && error == null,
+            visible = !showLyrics,
             enter = fadeIn(),
             exit = fadeOut(),
-            modifier = Modifier, // QUITADO: .fillMaxSize() y .statusBarsPadding()
+            modifier = Modifier,
         ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier =
                     Modifier
-                        .fillMaxWidth() // SOLO ancho completo, no altura
+                        .fillMaxWidth()
                         .padding(horizontal = PlayerHorizontalPadding)
                         .pointerInput(Unit) {
                             detectHorizontalDragGestures(
@@ -103,10 +103,9 @@ fun Thumbnail(
                             )
                         },
             ) {
-                var cornerRadius by remember { mutableFloatStateOf(16f) } // Valor por defecto
+                var cornerRadius by remember { mutableFloatStateOf(16f) }
                 val context = LocalContext.current
 
-                // Recuperar el valor de DataStore de manera segura
                 LaunchedEffect(Unit) {
                     cornerRadius = AppConfig.getThumbnailCornerRadius(context)
                 }
@@ -115,6 +114,7 @@ fun Thumbnail(
                     model = mediaMetadata?.thumbnailUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
+                    alpha = if (error != null) 0.28f else 1f,
                     modifier = Modifier
                         .offset { IntOffset(offsetX.roundToInt(), 0) }
                         .fillMaxWidth()
@@ -123,7 +123,6 @@ fun Thumbnail(
                         .pointerInput(Unit) {
                             detectTapGestures(
                                 onTap = {
-                                    // MODIFICADO: Ahora abre letras en pantalla completa
                                     onOpenFullscreenLyrics()
                                 },
                                 onDoubleTap = { offset ->

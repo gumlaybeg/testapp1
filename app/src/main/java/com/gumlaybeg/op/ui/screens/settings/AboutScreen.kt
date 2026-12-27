@@ -1,24 +1,18 @@
 package com.gumlaybeg.op.ui.screens.settings
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,8 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
@@ -37,466 +31,274 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil.compose.rememberAsyncImagePainter
+import coil.compose.AsyncImage
 import com.gumlaybeg.op.BuildConfig
 import com.gumlaybeg.op.LocalPlayerAwareWindowInsets
 import com.gumlaybeg.op.R
 import com.gumlaybeg.op.ui.component.IconButton
+import com.gumlaybeg.op.ui.component.SettingsSection
 import com.gumlaybeg.op.ui.utils.backToMain
-
-@Composable
-fun shimmerEffect(): Brush {
-    val shimmerColors = listOf(
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-    )
-
-    val transition = rememberInfiniteTransition(label = "shimmerEffect")
-    val translateAnim = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ), label = "shimmerEffect"
-    )
-
-    return Brush.linearGradient(
-        colors = shimmerColors,
-        start = Offset.Zero,
-        end = Offset(x = translateAnim.value, y = translateAnim.value)
-    )
-}
-
-@Composable
-fun UserCard(
-    imageUrl: String,
-    name: String,
-    role: String,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 16.dp)
-            .height(140.dp)
-            .shadow(8.dp, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        )
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = rememberAsyncImagePainter(model = imageUrl),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(60.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
-                                )
-                            )
-                        )
-                        .border(1.dp, MaterialTheme.colorScheme.primary, CircleShape),
-                    contentScale = ContentScale.Crop
-                )
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = role,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    )
-                }
-            }
-
-            // Decorative element
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(40.dp)
-                    .offset(x = 20.dp, y = (-20).dp)
-                    .background(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f),
-                        CircleShape
-                    )
-            )
-        }
-    }
-}
-
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AboutScreen(
     navController: NavController,
     scrollBehavior: TopAppBarScrollBehavior,
-
-    ) {
+) {
     val uriHandler = LocalUriHandler.current
-    val shimmerBrush = shimmerEffect()
     val logoShape = MaterialShapes.Cookie9Sided.toShape()
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .windowInsetsPadding(LocalPlayerAwareWindowInsets.current)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.height(20.dp))
-
-        // Expressive shape-masked logo with shimmer effect
-        Box(
-            modifier = Modifier
-                .size(104.dp)
-                .clip(logoShape)
-                .background(MaterialTheme.colorScheme.primaryContainer)
-        ) {
-            Image(
-                painter = painterResource(R.drawable.opentune_monochrome),
-                contentDescription = "淫乐",
-                colorFilter = ColorFilter.tint(
-                    MaterialTheme.colorScheme.onPrimaryContainer,
-                    BlendMode.SrcIn
-                ),
-                modifier = Modifier
-                    .matchParentSize()
-                    .padding(16.dp)
-                    .clickable { }
-            )
-
-            // Shimmer effect overlay only for the image
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(shimmerBrush)
-            )
-        }
-
-
-        Row(
-            verticalAlignment = Alignment.Top,
-        ) {
-            Text(
-                text = "淫乐",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
-            )
-        }
-
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-//
-
-            Spacer(Modifier.width(10.dp))
-
-            Text(
-                text = BuildConfig.VERSION_NAME.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.secondary,
-                        shape = CircleShape
-                    )
-                    .padding(
-                        horizontal = 6.dp,
-                        vertical = 2.dp
-                    )
-            )
-
-            if (BuildConfig.DEBUG) {
-                Spacer(Modifier.width(4.dp))
-
-                Text(
-                    text = "DEBUG",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.secondary,
-                            shape = CircleShape
-                        )
-                        .padding(
-                            horizontal = 6.dp,
-                            vertical = 2.dp
-                        )
-                )
-            }
-        }
-
-        Spacer(Modifier.height(10.dp))
-
-        Text(
-            text = " Dev By Arturo Cervantes 亗",
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontFamily = FontFamily.Monospace
-            ),
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.secondary
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        HorizontalFloatingToolbar(
-            expanded = true,
-            colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        ) {
-            IconButton(
-                onClick = { uriHandler.openUri("https://www.facebook.com/Arturo254") }
-            ) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    painter = painterResource(R.drawable.facebook),
-                    contentDescription = null
-                )
-            }
-            IconButton(
-                onClick = { uriHandler.openUri("https://www.instagram.com/arturocg.dev/") }
-            ) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    painter = painterResource(R.drawable.instagram),
-                    contentDescription = null
-                )
-            }
-            IconButton(
-                onClick = { uriHandler.openUri("https://github.com/Arturo254/OpenTune") }
-            ) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    painter = painterResource(R.drawable.github),
-                    contentDescription = null
-                )
-            }
-            IconButton(
-                onClick = { uriHandler.openUri("https://www.paypal.me/OpenTune") }
-            ) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    contentDescription = null,
-                    painter = painterResource(R.drawable.paypal)
-                )
-            }
-
-            IconButton(
-                onClick = { uriHandler.openUri("https://g.dev/Arturo254") }
-            ) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    contentDescription = null,
-                    painter = painterResource(R.drawable.google)
-                )
-            }
-
-            IconButton(
-                onClick = { uriHandler.openUri("https://opentune.netlify.app/") }
-            ) {
-                Icon(
-                    modifier = Modifier.size(22.dp),
-                    contentDescription = null,
-                    painter = painterResource(R.drawable.resource_public)
-                )
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        Row(
-            verticalAlignment = Alignment.Top,
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.group),
-                    contentDescription = null
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.contributors),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-
-        }
-
-        UserCards(uriHandler)
-        Spacer(modifier = Modifier.width(12.dp))
-
-    }
-
-    TopAppBar(
-        title = {
-            Text(
-                stringResource(R.string.about),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold
-                )
-            )
-        },
-        modifier = Modifier.clip(RoundedCornerShape(16.dp)),
-        navigationIcon = {
-            IconButton(
-                onClick = navController::navigateUp,
-                onLongClick = navController::backToMain,
-            ) {
-                Icon(
-                    painterResource(R.drawable.arrow_back),
-                    contentDescription = null,
-                )
-            }
-        },
-        scrollBehavior = scrollBehavior,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-        )
+    val contributors = listOf(
+        Triple("https://avatars.githubusercontent.com/u/87346871?v=4", "Arturo254", "Lead Developer (OpenTune)") to "https://github.com/Arturo254",
+        Triple("https://avatars.githubusercontent.com/u/138934847?v=4", "Fabito02", "Translator (pt_BR) • Icon designer") to "https://github.com/Fabito02/",
+        Triple("https://avatars.githubusercontent.com/u/205341163?v=4", "Xamax-code", "Code Refactor") to "https://github.com/xamax-code",
+        Triple("https://avatars.githubusercontent.com/u/106829560?v=4", "Derpachi", "Translator (ru_RU)") to "https://github.com/Derpachi",
+        Triple("https://avatars.githubusercontent.com/u/147309938?v=4", "RightSideUpCak3", "Language selector") to "https://github.com/RightSideUpCak3",
     )
-}
 
-@Composable
-fun UserCards(uriHandler: UriHandler) {
-    Column {
-        UserCard(
-            imageUrl = "https://avatars.githubusercontent.com/u/87346871?v=4",
-            name = "亗 Arturo254",
-            role = "Lead Developer ",
-            onClick = { uriHandler.openUri("https://github.com/Arturo254") }
-        )
-
-        UserCard(
-            imageUrl = "https://avatars.githubusercontent.com/u/138934847?v=4",
-            name = "\uD81A\uDD10 Fabito02",
-            role = "Traductor (PR_BR)  Icon designer",
-            onClick = { uriHandler.openUri("https://github.com/Fabito02/") }
-        )
-
-        UserCard(
-            imageUrl = "https://avatars.githubusercontent.com/u/205341163?v=4",
-            name = "ϟ Xamax-code",
-            role = "Code Refactor",
-            onClick = { uriHandler.openUri("https://github.com/xamax-code") }
-        )
-        UserCard(
-            imageUrl = "https://avatars.githubusercontent.com/u/106829560?v=4",
-            name = "ϟ Derpachi",
-            role = "Traductor (ru_RU)",
-            onClick = { uriHandler.openUri("https://github.com/Derpachi") }
-        )
-
-        UserCard(
-            imageUrl = "https://avatars.githubusercontent.com/u/147309938?v=4",
-            name = "「★」 RightSideUpCak3",
-            role = "Language selector",
-            onClick = { uriHandler.openUri("https://github.com/RightSideUpCak3") }
-        )
-    }
-}
-
-
-@Composable
-fun CardItem(
-    icon: Int,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(120.dp)
-//            .shadow(8.dp, RoundedCornerShape(16.dp))
-            .padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
-        onClick = onClick
-    ) {
-        Row(
+    Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(R.string.about),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                navigationIcon = {
+                    IconButton(
+                        onClick = navController::navigateUp,
+                        onLongClick = navController::backToMain,
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.arrow_back),
+                            contentDescription = null,
+                        )
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
+            )
+        },
+    ) { innerPadding ->
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(innerPadding)
+                .windowInsetsPadding(
+                    LocalPlayerAwareWindowInsets.current.only(
+                        WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
+                    )
+                )
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(28.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.width(16.dp))
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                )
+            Spacer(Modifier.height(4.dp))
 
+            // Hero MD3E card
+            ElevatedCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                ),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 24.dp, horizontal = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(96.dp)
+                            .clip(logoShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.opentune_monochrome),
+                            contentDescription = "淫乐",
+                            colorFilter = ColorFilter.tint(
+                                MaterialTheme.colorScheme.onPrimaryContainer,
+                                BlendMode.SrcIn,
+                            ),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(18.dp),
+                        )
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+
+                    Text(
+                        text = "淫乐",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                        ) {
+                            Text(
+                                text = "v${BuildConfig.VERSION_NAME}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                            )
+                        }
+                        if (BuildConfig.DEBUG) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.tertiaryContainer,
+                            ) {
+                                Text(
+                                    text = "DEBUG",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(18.dp))
+
+                    HorizontalFloatingToolbar(
+                        expanded = true,
+                        colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+                    ) {
+                        IconButton(onClick = { uriHandler.openUri("https://www.facebook.com/Arturo254") }) {
+                            Icon(
+                                modifier = Modifier.size(20.dp),
+                                painter = painterResource(R.drawable.facebook),
+                                contentDescription = null,
+                            )
+                        }
+                        IconButton(onClick = { uriHandler.openUri("https://www.instagram.com/arturocg.dev/") }) {
+                            Icon(
+                                modifier = Modifier.size(20.dp),
+                                painter = painterResource(R.drawable.instagram),
+                                contentDescription = null,
+                            )
+                        }
+                        IconButton(onClick = { uriHandler.openUri("https://github.com/gumlaybeg/testapp1") }) {
+                            Icon(
+                                modifier = Modifier.size(20.dp),
+                                painter = painterResource(R.drawable.github),
+                                contentDescription = null,
+                            )
+                        }
+                        IconButton(onClick = { uriHandler.openUri("https://www.paypal.me/OpenTune") }) {
+                            Icon(
+                                modifier = Modifier.size(20.dp),
+                                painter = painterResource(R.drawable.paypal),
+                                contentDescription = null,
+                            )
+                        }
+                        IconButton(onClick = { uriHandler.openUri("https://g.dev/Arturo254") }) {
+                            Icon(
+                                modifier = Modifier.size(20.dp),
+                                painter = painterResource(R.drawable.google),
+                                contentDescription = null,
+                            )
+                        }
+                        IconButton(onClick = { uriHandler.openUri("https://opentune.netlify.app/") }) {
+                            Icon(
+                                modifier = Modifier.size(22.dp),
+                                painter = painterResource(R.drawable.resource_public),
+                                contentDescription = null,
+                            )
+                        }
+                    }
+                }
             }
 
+            SettingsSection(
+                title = stringResource(R.string.contributors),
+                items = contributors.map { (info, url) ->
+                    val (avatarUrl, name, role) = info
+                    @Composable {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { uriHandler.openUri(url) }
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            AsyncImage(
+                                model = avatarUrl,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(MaterialShapes.Cookie7Sided.toShape())
+                                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                            )
+                            Spacer(Modifier.width(16.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = role,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Icon(
+                                painter = painterResource(R.drawable.chevron_right),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                },
+            )
+
+            Spacer(Modifier.height(16.dp))
         }
     }
-
 }

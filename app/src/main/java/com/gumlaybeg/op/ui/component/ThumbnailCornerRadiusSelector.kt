@@ -107,49 +107,34 @@ fun ThumbnailCornerRadiusSelectorButton(
         currentRadius = AppConfig.getThumbnailCornerRadius(context)
     }
 
-    // Botón mejorado con mejor semántica y táctil
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(26.dp)),
-        shadowElevation = 10.dp,
-        color = MaterialTheme.colorScheme.surface,
-        onClick = { showDialog = true }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    PreferenceEntry(
+        title = {
+            Text(
+                text = stringResource(
+                    id = R.string.customize_thumbnail_corner_radius,
+                    currentRadius.roundToInt()
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        description = "${currentRadius.roundToInt()} dp",
+        icon = {
             Icon(
                 painter = painterResource(id = R.drawable.line_curve),
                 contentDescription = null,
-                modifier = Modifier.size(24.dp),
             )
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = stringResource(
-                        id = R.string.customize_thumbnail_corner_radius,
-                        currentRadius.roundToInt()
-                    ),
-
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
+        },
+        trailingContent = {
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                painter = painterResource(R.drawable.chevron_right),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        }
-    }
+        },
+        onClick = { showDialog = true },
+        modifier = modifier,
+    )
 
     // Modal para seleccionar el radio
     if (showDialog) {

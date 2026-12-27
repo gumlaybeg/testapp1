@@ -30,16 +30,22 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.toShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -83,9 +89,6 @@ import com.gumlaybeg.op.ui.component.LocalSongsGrid
 import com.gumlaybeg.op.ui.component.NavigationTitle
 import com.gumlaybeg.op.ui.component.SongListItem
 import com.gumlaybeg.op.ui.component.YouTubeGridItem
-import com.gumlaybeg.op.ui.component.shimmer.GridItemPlaceHolder
-import com.gumlaybeg.op.ui.component.shimmer.ShimmerHost
-import com.gumlaybeg.op.ui.component.shimmer.TextPlaceholder
 import com.gumlaybeg.op.ui.menu.AlbumMenu
 import com.gumlaybeg.op.ui.menu.ArtistMenu
 import com.gumlaybeg.op.ui.menu.SongMenu
@@ -193,69 +196,67 @@ fun HomeScreen(
                 contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
                 modifier = Modifier.fillMaxSize(),
             ) {
-                // Quick shortcuts row
+                // Expressive MD3E quick shortcuts row
                 item(key = "quick_actions") {
+                    val shortcutShape = remember { MaterialShapes.Cookie9Sided }.toShape()
+                    val shortcuts = listOf(
+                        Triple(R.string.history, R.drawable.history, "history"),
+                        Triple(R.string.stats, R.drawable.trending_up, "stats"),
+                        Triple(R.string.new_release_albums, R.drawable.music_note, "new_release"),
+                        Triple(R.string.mood_and_genres, R.drawable.mood, "mood_and_genres"),
+                    )
                     LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.windowInsetsPadding(
                             WindowInsets.systemBars.only(WindowInsetsSides.Horizontal),
                         ),
                     ) {
-                        item {
-                            FilledTonalButton(
-                                onClick = { navController.navigate("history") },
-                                shape = MaterialTheme.shapes.medium,
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.history),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.history))
+                        items(shortcuts.size) { index ->
+                            val (labelRes, iconRes, route) = shortcuts[index]
+                            val badgeColor = when (index % 3) {
+                                0 -> MaterialTheme.colorScheme.primaryContainer
+                                1 -> MaterialTheme.colorScheme.secondaryContainer
+                                else -> MaterialTheme.colorScheme.tertiaryContainer
                             }
-                        }
-                        item {
-                            FilledTonalButton(
-                                onClick = { navController.navigate("stats") },
-                                shape = MaterialTheme.shapes.medium,
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.trending_up),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.stats))
+                            val badgeContent = when (index % 3) {
+                                0 -> MaterialTheme.colorScheme.onPrimaryContainer
+                                1 -> MaterialTheme.colorScheme.onSecondaryContainer
+                                else -> MaterialTheme.colorScheme.onTertiaryContainer
                             }
-                        }
-                        item {
-                            FilledTonalButton(
-                                onClick = { navController.navigate("new_release") },
-                                shape = MaterialTheme.shapes.medium,
+                            Surface(
+                                shape = RoundedCornerShape(22.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .clickable { navController.navigate(route) },
                             ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.music_note),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.new_release_albums))
-                            }
-                        }
-                        item {
-                            FilledTonalButton(
-                                onClick = { navController.navigate("mood_and_genres") },
-                                shape = MaterialTheme.shapes.medium,
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.mood),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.mood_and_genres))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(shortcutShape)
+                                            .background(badgeColor),
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(iconRes),
+                                            contentDescription = null,
+                                            tint = badgeContent,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                    Text(
+                                        text = stringResource(labelRes),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
                             }
                         }
                     }
@@ -275,14 +276,21 @@ fun HomeScreen(
                                 },
                             )
                         }
+                        Surface(
+                            shape = RoundedCornerShape(28.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp),
+                        ) {
                         LazyHorizontalGrid(
                             state = quickPicksLazyGridState,
                             rows = GridCells.Fixed(4),
                             flingBehavior = rememberSnapFlingBehavior(snapLayoutInfoProvider),
-                            contentPadding = PaddingValues(horizontal = 8.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(ListItemHeight * 4),
+                                .height(ListItemHeight * 4 + 12.dp),
                         ) {
                             items(
                                 items = picks,
@@ -338,6 +346,7 @@ fun HomeScreen(
                                         ),
                                 )
                             }
+                        }
                         }
                     }
                 }
@@ -475,49 +484,57 @@ fun HomeScreen(
                     }
                     item(key = "forgotten_favorites_grid") {
                         val rows = min(4, songs.size)
-                        LazyHorizontalGrid(
-                            state = forgottenFavoritesLazyGridState,
-                            rows = GridCells.Fixed(rows),
-                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        Surface(
+                            shape = RoundedCornerShape(28.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(ListItemHeight * rows),
+                                .padding(horizontal = 12.dp),
                         ) {
-                            items(
-                                items = songs,
-                                key = { it.id },
-                            ) { song ->
-                                SongListItem(
-                                    song = song,
-                                    isActive = song.id == mediaMetadata?.id,
-                                    isPlaying = isPlaying,
-                                    modifier = Modifier
-                                        .width(horizontalLazyGridItemWidth)
-                                        .combinedClickable(
-                                            onClick = {
-                                                if (song.id == mediaMetadata?.id) {
-                                                    playerConnection.togglePlayPause()
-                                                } else {
-                                                    playerConnection.playQueue(
-                                                        YouTubeQueue(
-                                                            WatchEndpoint(videoId = song.id),
-                                                            song.toMediaMetadata(),
-                                                        ),
-                                                    )
-                                                }
-                                            },
-                                            onLongClick = {
-                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                                menuState.show {
-                                                    SongMenu(
-                                                        originalSong = song,
-                                                        navController = navController,
-                                                        onDismiss = menuState::dismiss,
-                                                    )
-                                                }
-                                            },
-                                        ),
-                                )
+                            LazyHorizontalGrid(
+                                state = forgottenFavoritesLazyGridState,
+                                rows = GridCells.Fixed(rows),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(ListItemHeight * rows + 12.dp),
+                            ) {
+                                items(
+                                    items = songs,
+                                    key = { it.id },
+                                ) { song ->
+                                    SongListItem(
+                                        song = song,
+                                        isActive = song.id == mediaMetadata?.id,
+                                        isPlaying = isPlaying,
+                                        modifier = Modifier
+                                            .width(horizontalLazyGridItemWidth)
+                                            .combinedClickable(
+                                                onClick = {
+                                                    if (song.id == mediaMetadata?.id) {
+                                                        playerConnection.togglePlayPause()
+                                                    } else {
+                                                        playerConnection.playQueue(
+                                                            YouTubeQueue(
+                                                                WatchEndpoint(videoId = song.id),
+                                                                song.toMediaMetadata(),
+                                                            ),
+                                                        )
+                                                    }
+                                                },
+                                                onLongClick = {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                    menuState.show {
+                                                        SongMenu(
+                                                            originalSong = song,
+                                                            navController = navController,
+                                                            onDismiss = menuState::dismiss,
+                                                        )
+                                                    }
+                                                },
+                                            ),
+                                    )
+                                }
                             }
                         }
                     }
@@ -656,25 +673,16 @@ fun HomeScreen(
                     }
                 }
 
-                // Shimmer placeholder
+                // Expressive loading state
                 if (isLoading && homePage == null) {
-                    item(key = "home_shimmer") {
-                        ShimmerHost {
-                            repeat(3) {
-                                TextPlaceholder(
-                                    height = 28.dp,
-                                    modifier = Modifier
-                                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                                        .width(180.dp),
-                                )
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp),
-                                ) {
-                                    repeat(3) {
-                                        GridItemPlaceHolder()
-                                    }
-                                }
-                            }
+                    item(key = "home_loading") {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 48.dp),
+                        ) {
+                            LoadingIndicator(modifier = Modifier.size(56.dp))
                         }
                     }
                 }
