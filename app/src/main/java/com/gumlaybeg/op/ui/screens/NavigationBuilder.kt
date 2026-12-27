@@ -8,10 +8,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -66,10 +69,14 @@ fun NavGraphBuilder.navigationBuilder(
         StatsScreen(navController)
     }
     composable("mood_and_genres") {
-        MoodAndGenresScreen(navController, scrollBehavior)
+        Box(modifier = Modifier.fillMaxSize()) {
+            MoodAndGenresScreen(navController, scrollBehavior)
+        }
     }
     composable("account") {
-        AccountScreen(navController, scrollBehavior)
+        Box(modifier = Modifier.fillMaxSize()) {
+            AccountScreen(navController, scrollBehavior)
+        }
     }
     composable("new_release") {
         NewReleaseScreen(navController, scrollBehavior)
@@ -109,7 +116,9 @@ fun NavGraphBuilder.navigationBuilder(
             fadeOut(tween(200))
         },
     ) {
-        OnlineSearchResult(navController)
+        Box(modifier = Modifier.fillMaxSize()) {
+            OnlineSearchResult(navController)
+        }
     }
     composable(
         route = "album/{albumId}",
@@ -166,7 +175,9 @@ fun NavGraphBuilder.navigationBuilder(
                 },
             ),
     ) {
-        ArtistItemsScreen(navController, scrollBehavior)
+        Box(modifier = Modifier.fillMaxSize()) {
+            ArtistItemsScreen(navController, scrollBehavior)
+        }
     }
     composable(
         route = "online_playlist/{playlistId}",
@@ -249,22 +260,30 @@ fun NavGraphBuilder.navigationBuilder(
         SettingsScreen(latestVersion, navController, scrollBehavior)
     }
     composable("settings/appearance") {
-        AppearanceSettings(navController, scrollBehavior)
+        Box(modifier = Modifier.fillMaxSize()) {
+            AppearanceSettings(navController, scrollBehavior)
+        }
     }
     composable("settings/account") {
         AccountSettings(navController, scrollBehavior)
     }
     composable("settings/content") {
-        ContentSettings(navController, scrollBehavior)
+        Box(modifier = Modifier.fillMaxSize()) {
+            ContentSettings(navController, scrollBehavior)
+        }
     }
     composable("settings/player") {
-        PlayerSettings(navController, scrollBehavior)
+        Box(modifier = Modifier.fillMaxSize()) {
+            PlayerSettings(navController, scrollBehavior)
+        }
     }
     composable("settings/storage") {
         StorageSettings(navController, scrollBehavior)
     }
     composable("settings/privacy") {
-        PrivacySettings(navController, scrollBehavior)
+        Box(modifier = Modifier.fillMaxSize()) {
+            PrivacySettings(navController, scrollBehavior)
+        }
     }
     composable("settings/backup_restore") {
         BackupAndRestore(navController, scrollBehavior)
@@ -273,13 +292,19 @@ fun NavGraphBuilder.navigationBuilder(
         DiscordSettings(navController, scrollBehavior)
     }
     composable("settings/discord/login") {
-        DiscordLoginScreen(navController)
+        Box(modifier = Modifier.fillMaxSize()) {
+            DiscordLoginScreen(navController)
+        }
     }
     composable("settings/about") {
-        AboutScreen(navController, scrollBehavior)
+        Box(modifier = Modifier.fillMaxSize()) {
+            AboutScreen(navController, scrollBehavior)
+        }
     }
     composable("login") {
-        LoginScreen(navController)
+        Box(modifier = Modifier.fillMaxSize()) {
+            LoginScreen(navController)
+        }
     }
 }
 

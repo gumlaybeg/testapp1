@@ -55,6 +55,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarDefaults
 import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -485,11 +486,14 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background),
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                    contentColor = MaterialTheme.colorScheme.onBackground,
                 ) {
+                    BoxWithConstraints(
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
                     val navBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                     val effectiveNavBarHeight = if (shouldShowNavigationBar) {
                         (if (slimNav) 64.dp else NavigationBarHeight) + navBarBottomPadding
@@ -543,6 +547,7 @@ class MainActivity : ComponentActivity() {
                         NavHost(
                             navController = navController,
                             startDestination = startDestination,
+                            contentAlignment = Alignment.TopStart,
                             enterTransition = { fadeIn() },
                             exitTransition = { fadeOut() },
                             popEnterTransition = { fadeIn() },
@@ -780,6 +785,7 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.align(Alignment.BottomCenter),
                             state = bottomSheetPageState,
                         )
+                    }
                     }
                 }
             }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
@@ -32,6 +33,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.gumlaybeg.op.innertube.YouTube.SearchFilter.Companion.FILTER_ALBUM
@@ -186,9 +188,10 @@ fun OnlineSearchResult(
 
     LazyColumn(
         state = lazyListState,
+        modifier = Modifier.fillMaxSize(),
         contentPadding =
             LocalPlayerAwareWindowInsets.current
-                .add(WindowInsets(top = SearchFilterHeight))
+                .add(WindowInsets(top = SearchFilterHeight + 8.dp))
                 .add(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .asPaddingValues(),
     ) {
